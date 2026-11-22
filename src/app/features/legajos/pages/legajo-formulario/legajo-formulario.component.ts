@@ -7,8 +7,8 @@ import { LegajosDataFacade } from '../../facade/legajos-data.facade';
 /**
  * Formulario para crear un nuevo legajo.
  *
- * Utiliza la fachada de datos para mantener desacoplada
- * la interfaz de la fuente de información.
+ * Utiliza LegajosDataFacade para mantener desacoplada
+ * la interfaz de usuario de la fuente de información.
  */
 @Component({
   selector: 'app-legajo-formulario',
@@ -27,15 +27,34 @@ export class LegajoFormularioComponent implements OnInit {
   descripcion = '';
   categoriaId = '';
 
-  // Categorías compartidas del catálogo.
+  // Categorías disponibles obtenidas desde el backend.
   categorias: { id: string; nombre: string }[] = [];
 
   // Estado de la pantalla.
   guardando = false;
   error = '';
 
+  /**
+   * Inicializa el formulario y carga las categorías disponibles.
+   */
   ngOnInit(): void {
-    this.categorias = this.legajosFacade.obtenerCategorias();
+    this.cargarCategorias();
+  }
+
+  /**
+   * Obtiene las categorías activas desde la API mediante la fachada.
+   */
+  private cargarCategorias(): void {
+    this.legajosFacade.obtenerCategorias().subscribe({
+      next: (categorias) => {
+        this.categorias = categorias;
+      },
+      error: (error) => {
+        console.error('Error al cargar categorías del formulario:', error);
+        this.categorias = [];
+        this.error = 'No fue posible cargar las categorías disponibles.';
+      }
+    });
   }
 
   /**
@@ -61,6 +80,8 @@ export class LegajoFormularioComponent implements OnInit {
   guardar(event: Event): void {
     event.preventDefault();
 
+    // Evita enviar el formulario si los datos no son válidos
+    // o si ya existe una operación de guardado en curso.
     if (!this.formularioValido || this.guardando) {
       return;
     }
@@ -74,11 +95,13 @@ export class LegajoFormularioComponent implements OnInit {
       categoriaId: this.categoriaId
     }).subscribe({
       next: () => {
+        // Redirige al listado después de crear correctamente.
         this.router.navigate(['/legajos']);
       },
       error: (error: Error) => {
         this.error = error.message ||
           'No fue posible guardar el legajo.';
+
         this.guardando = false;
       }
     });

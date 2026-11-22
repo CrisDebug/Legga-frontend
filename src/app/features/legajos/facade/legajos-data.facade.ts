@@ -1,6 +1,6 @@
 
-import { Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
 
 import {
   LegajoApiDTO,
@@ -10,11 +10,17 @@ import {
 
 import { PageApiDTO } from '../../../core/models/page-api.model';
 
-import { CATEGORIAS_MOCK } from '../../categorias/data/categorias.mock';
-import { LEGAJOS_MOCK } from '../data/legajos.mock';
+// Servicios API: todas las consultas pasan por el BFF.
+import { LegajosApiService } from '../services/legajos-api.service';
+import { CategoriasApiService } from '../../categorias/services/categorias-api.service';
 
 /**
  * Parámetros para consultar y filtrar legajos.
+ *
+ * busqueda: permite buscar por identificador o título.
+ * categoriaId: UUID de la categoría seleccionada.
+ * page: número de página (base cero).
+ * size: cantidad de registros por página.
  */
 export interface LegajosFiltro {
   busqueda?: string;
@@ -24,165 +30,112 @@ export interface LegajosFiltro {
 }
 
 /**
- * Fachada temporal de datos para el módulo de legajos.
+ * Modelo simplificado de categoría para el selector
+ * de la pantalla de listado de legajos.
+ */
+export interface CategoriaSelect {
+  id: string;
+  nombre: string;
+}
+
+/**
+ * Fachada de acceso a los datos de Legga.
  *
- * Centraliza el acceso a los mocks para facilitar
- * su futura sustitución por servicios conectados al BFF.
+ * Centraliza las operaciones de consulta, creación y
+ * actualización de legajos, además de la consulta del
+ * catálogo de categorías.
+ *
+ * La comunicación con el backend se realiza exclusivamente
+ * mediante los servicios API que consumen el BFF.
  */
 @Injectable({
   providedIn: 'root'
 })
 export class LegajosDataFacade {
 
+  // Servicio de comunicación con los endpoints de legajos.
+  private readonly legajosApi = inject(LegajosApiService);
+
+  // Servicio de comunicación con el catálogo de categorías.
+  private readonly categoriasApi = inject(CategoriasApiService);
+
   /**
-   * Obtiene las categorías activas.
+   * Obtiene las categorías activas desde el backend.
+   *
+   * Ya no utiliza CATEGORIAS_MOCK.
+   *
+   * Consulta el BFF mediante CategoriasApiService y
+   * transforma la respuesta paginada en una lista
+   * simplificada para el selector de categorías.
+   *
+   * Retorna un Observable para que Angular pueda
+   * recibir los datos reales de forma asíncrona.
    */
-  obtenerCategorias(): { id: string; nombre: string }[] {
-    return CATEGORIAS_MOCK
-      .filter(categoria => categoria.activa)
-      .map(categoria => ({
-        id: categoria.id,
-        nombre: categoria.nombre
-      }));
+  obtenerCategorias(): Observable<CategoriaSelect[]> {
+    return this.categoriasApi.listar({
+      activa: true,
+      page: 0,
+      size: 100
+    }).pipe(
+      map(respuesta =>
+        respuesta.content.map(categoria => ({
+          id: categoria.id,
+          nombre: categoria.nombre
+        }))
+      )
+    );
   }
 
   /**
-   * Consulta un legajo por su identificador.
+   * Consulta el detalle de un legajo por su UUID.
+   *
+   * La solicitud se envía al BFF.
    */
   obtenerPorId(id: string): Observable<LegajoApiDTO> {
-    const legajo = LEGAJOS_MOCK.find(item => item.id === id);
-
-    if (!legajo) {
-      return throwError(
-        () => new Error('No se encontró el legajo solicitado.')
-      );
-    }
-
-    return of(legajo);
+    return this.legajosApi.obtenerPorId(id);
   }
 
   /**
-   * Busca y filtra legajos con paginación local.
+   * Consulta legajos mediante el BFF.
+   *
+   * Permite combinar:
+   * - Búsqueda por texto.
+   * - Filtro por categoría.
+   * - Paginación.
+   *
+   * Los valores vacíos se omiten para no enviar
+   * filtros innecesarios al backend.
    */
   listar(
     filtros: LegajosFiltro = {}
   ): Observable<PageApiDTO<LegajoApiDTO>> {
 
-    const page = filtros.page ?? 0;
-    const size = filtros.size ?? 6;
-
-    const busqueda = filtros.busqueda?.trim().toLowerCase() ?? '';
-    const categoriaId = filtros.categoriaId ?? '';
-
-    let resultado = LEGAJOS_MOCK.filter(legajo => {
-
-      const coincideBusqueda =
-        !busqueda ||
-        legajo.id.toLowerCase().includes(busqueda) ||
-        legajo.titulo.toLowerCase().includes(busqueda);
-
-      const coincideCategoria =
-        !categoriaId || legajo.categoriaId === categoriaId;
-
-      return coincideBusqueda && coincideCategoria;
+    return this.legajosApi.listar({
+      q: filtros.busqueda?.trim() || undefined,
+      categoriaId: filtros.categoriaId || undefined,
+      page: filtros.page ?? 0,
+      size: filtros.size ?? 6
     });
-
-    const totalElements = resultado.length;
-    const totalPages = Math.ceil(totalElements / size);
-
-    resultado = resultado.slice(page * size, (page + 1) * size);
-
-    const respuesta: PageApiDTO<LegajoApiDTO> = {
-      content: resultado,
-      page,
-      size,
-      totalElements,
-      totalPages,
-      first: page === 0,
-      last: totalPages === 0 || page >= totalPages - 1
-    };
-
-    return of(respuesta);
   }
 
   /**
-   * Crea un legajo temporalmente en memoria.
+   * Crea un nuevo legajo mediante el BFF.
+   *
+   * La persistencia queda a cargo del backend.
    */
   crear(request: CreateLegajoRequest): Observable<LegajoApiDTO> {
-
-    const categoria = CATEGORIAS_MOCK.find(
-      item => item.id === request.categoriaId && item.activa
-    );
-
-    if (!categoria) {
-      return throwError(
-        () => new Error('La categoría seleccionada no está disponible.')
-      );
-    }
-
-    const siguienteNumero = LEGAJOS_MOCK.reduce((maximo, legajo) => {
-      const numero = Number(legajo.id.split('-').pop()) || 0;
-      return Math.max(maximo, numero);
-    }, 0) + 1;
-
-    const fechaActual = new Date().toISOString();
-
-    const nuevoLegajo: LegajoApiDTO = {
-      id: `legajo-${String(siguienteNumero).padStart(3, '0')}`,
-      titulo: request.titulo.trim(),
-      descripcion: request.descripcion?.trim() || null,
-      categoriaId: categoria.id,
-      categoriaNombre: categoria.nombre,
-      estado: 'ACTIVO',
-      creadoPorNombre: null,
-      createdAt: fechaActual,
-      updatedAt: fechaActual
-    };
-
-    LEGAJOS_MOCK.unshift(nuevoLegajo);
-
-    return of(nuevoLegajo);
+    return this.legajosApi.crear(request);
   }
 
   /**
    * Actualiza los datos de un legajo existente.
+   *
+   * Recibe el UUID del legajo y los nuevos datos.
    */
   actualizar(
     id: string,
     request: UpdateLegajoRequest
   ): Observable<LegajoApiDTO> {
-
-    const indice = LEGAJOS_MOCK.findIndex(
-      legajo => legajo.id === id
-    );
-
-    if (indice === -1) {
-      return throwError(
-        () => new Error('No se encontró el legajo que deseas actualizar.')
-      );
-    }
-
-    const categoria = CATEGORIAS_MOCK.find(
-      item => item.id === request.categoriaId && item.activa
-    );
-
-    if (!categoria) {
-      return throwError(
-        () => new Error('La categoría seleccionada no está disponible.')
-      );
-    }
-
-    const legajoActualizado: LegajoApiDTO = {
-      ...LEGAJOS_MOCK[indice],
-      titulo: request.titulo.trim(),
-      descripcion: request.descripcion?.trim() || null,
-      categoriaId: categoria.id,
-      categoriaNombre: categoria.nombre,
-      updatedAt: new Date().toISOString()
-    };
-
-    LEGAJOS_MOCK[indice] = legajoActualizado;
-
-    return of(legajoActualizado);
+    return this.legajosApi.actualizar(id, request);
   }
 }

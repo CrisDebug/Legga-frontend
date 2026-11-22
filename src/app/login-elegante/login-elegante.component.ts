@@ -1,5 +1,6 @@
 
 import { Component } from '@angular/core';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-login-elegante',
@@ -10,19 +11,27 @@ import { Component } from '@angular/core';
 export class LoginEleganteComponent {
 
   // Inicia la autenticación mediante Azure Easy Auth.
-  iniciarSesion(): void {
+iniciarSesion(): void {
 
-    const bffUrl =
-      'https://ca-legga-documentos.kindsand-630031cb.chilecentral.azurecontainerapps.io';
-
-    const destino =
-      'https://agreeable-forest-0ef55150f.3.azurestaticapps.net/dashboard';
-
-    const loginUrl =
-      `${bffUrl}/.auth/login/leggaexternal` +
-      `?post_login_redirect_uri=${encodeURIComponent(destino)}`;
-
-    window.location.href = loginUrl;
+  // Desarrollo local
+  if (!environment.production) {
+    window.location.href = '/dashboard';
+    return;
   }
+
+  // Producción: conservar autenticación Azure actual
+  const bffUrl =
+    environment.apiUrl;
+
+  const destino =
+    `${window.location.origin}/dashboard`;
+
+  const loginUrl =
+    `${bffUrl}/.auth/login/leggaexternal` +
+    `?post_login_redirect_uri=${encodeURIComponent(destino)}`;
+
+  window.location.href = loginUrl;
+}
+
 }
 

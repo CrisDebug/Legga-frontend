@@ -1,4 +1,5 @@
 
+
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
@@ -40,8 +41,10 @@ export class LegajoEdicionComponent implements OnInit {
   error = '';
 
   ngOnInit(): void {
-    this.categorias = this.legajosFacade.obtenerCategorias();
+    // Obtiene las categorías activas desde el backend.
+    this.cargarCategorias();
 
+    // Obtiene el identificador del legajo desde la ruta.
     this.legajoId = this.route.snapshot.paramMap.get('id') ?? '';
 
     if (!this.legajoId) {
@@ -50,7 +53,24 @@ export class LegajoEdicionComponent implements OnInit {
       return;
     }
 
+    // Carga los datos actuales del legajo.
     this.cargarLegajo();
+  }
+
+  /**
+   * Obtiene las categorías disponibles desde la API.
+   */
+  private cargarCategorias(): void {
+    this.legajosFacade.obtenerCategorias().subscribe({
+      next: (categorias) => {
+        this.categorias = categorias;
+      },
+      error: (error) => {
+        console.error('Error al cargar categorías:', error);
+        this.categorias = [];
+        this.error = 'No fue posible cargar las categorías disponibles.';
+      }
+    });
   }
 
   /**

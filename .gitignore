@@ -53,3 +53,6 @@ Thumbs.db
 
 # Archivos locales de configuración
 *.local
+
+# Proxy local con contexto de autenticación de desarrollo
+/proxy.conf.json
