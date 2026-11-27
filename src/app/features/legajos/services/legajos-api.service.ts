@@ -83,4 +83,22 @@ export class LegajosApiService {
       request
     );
   }
+  /**
+   * Archiva un legajo mediante el BFF.
+   */
+  archivar(legajoId: string): Observable<void> {
+    return this.api.patch<void, null>(
+      `/api/v1/legajos/${legajoId}/archivar`,
+      null
+    );
+  }
+  /**
+   * Reactiva un legajo mediante el BFF.
+   */
+  reactivar(legajoId: string): Observable<void> {
+    return this.api.patch<void, null>(
+      `/api/v1/legajos/${legajoId}/reactivar`,
+      null
+    );
+  }
 }

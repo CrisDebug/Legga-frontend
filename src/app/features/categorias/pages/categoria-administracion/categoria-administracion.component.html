@@ -63,6 +63,18 @@
       Formulario dinámico
     </button>
 
+    <!-- Requisitos documentales -->
+    <button
+      type="button"
+      class="pestana"
+      [class.activa]="pestanaActiva === 'requisitos'"
+      [attr.aria-selected]="pestanaActiva === 'requisitos'"
+      (click)="cambiarPestana('requisitos')"
+    >
+      <span class="icono-pestana" aria-hidden="true">▤</span>
+      Requisitos documentales
+    </button>
+
   </nav>
 
   <!-- ==================================================
@@ -390,6 +402,244 @@
               ? 'Guardar cambios'
               : 'Agregar'
             }}
+          </button>
+
+        </div>
+
+      </section>
+
+    }
+
+  </section>
+
+  <!-- ==================================================
+       REQUISITOS DOCUMENTALES (F-09)
+  ================================================== -->
+  <section
+    class="panel-contenido panel-requisitos"
+    [hidden]="pestanaActiva !== 'requisitos'"
+  >
+
+    <header class="encabezado-requisitos">
+
+      <div class="identidad-requisitos">
+
+        <span class="icono-seccion-requisitos" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6M8 13h8M8 17h8"></path>
+          </svg>
+        </span>
+
+        <div>
+          <h2>Requisitos documentales</h2>
+          <p>Define los documentos que deben presentarse para esta categoría.</p>
+        </div>
+
+      </div>
+
+      @if (!mostrarEditorRequisito) {
+
+        <button
+          type="button"
+          class="btn-agregar-requisito"
+          (click)="mostrarEditorRequisito = true"
+        >
+          <span aria-hidden="true">+</span>
+          Agregar requisito
+        </button>
+
+      }
+
+    </header>
+
+    @if (errorRequisitos) {
+      <p class="mensaje-error" role="alert">{{ errorRequisitos }}</p>
+    }
+
+    @if (cargandoRequisitos) {
+
+      <div class="estado-requisitos">
+        Cargando requisitos documentales...
+      </div>
+
+    } @else {
+
+      @if (requisitos.length > 0) {
+
+        <!-- Listado vertical de requisitos -->
+        <div class="rejilla-requisitos">
+
+          @for (requisito of requisitos; track requisito.id) {
+
+            <article class="tarjeta-requisito">
+
+              <div class="informacion-requisito">
+
+                <!-- Icono del documento -->
+                <span
+                  class="icono-tarjeta-requisito"
+                  [class.icono-opcional]="!requisito.obligatorio"
+                  aria-hidden="true"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <path d="M14 2v6h6M8 13h8M8 17h5"></path>
+                  </svg>
+                </span>
+
+                <!-- Información del requisito -->
+                <div class="contenido-tarjeta-requisito">
+
+                  <h3>{{ requisito.nombre }}</h3>
+
+                  <p class="codigo-requisito">
+                    Código: {{ requisito.codigo }}
+                  </p>
+
+                  @if (requisito.descripcion) {
+                    <p class="descripcion-requisito">
+                      {{ requisito.descripcion }}
+                    </p>
+                  }
+
+                </div>
+
+              </div>
+
+              <!-- Estado del requisito -->
+              <span
+                class="etiqueta-requisito"
+                [class.etiqueta-obligatoria]="requisito.obligatorio"
+                [class.etiqueta-opcional]="!requisito.obligatorio"
+              >
+                {{ requisito.obligatorio ? 'Obligatorio' : 'Opcional' }}
+              </span>
+
+            </article>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <div class="estado-vacio-requisitos">
+
+          <h3>Sin requisitos documentales</h3>
+
+          <p>
+            Esta categoría todavía no tiene requisitos configurados.
+            Agrega el primero para definir qué documentos se deben presentar.
+          </p>
+
+        </div>
+
+      }
+
+    }
+
+    <!-- ==================================================
+         EDITOR DE REQUISITOS
+    ================================================== -->
+    @if (mostrarEditorRequisito) {
+
+      <section class="editor-requisito">
+
+        <div class="titulo-editor-requisito">
+          <h3>Nuevo requisito documental</h3>
+          <p>Completa los datos del documento solicitado.</p>
+        </div>
+
+        <!-- Código -->
+        <div class="campo">
+
+          <label for="requisito-codigo">Código</label>
+
+          <input
+            id="requisito-codigo"
+            type="text"
+            maxlength="60"
+            [(ngModel)]="nuevoRequisitoCodigo"
+            placeholder="Ej: RUT"
+          >
+
+        </div>
+
+        <!-- Nombre -->
+        <div class="campo">
+
+          <label for="requisito-nombre">Nombre</label>
+
+          <input
+            id="requisito-nombre"
+            type="text"
+            maxlength="150"
+            [(ngModel)]="nuevoRequisitoNombre"
+            placeholder="Ej: Cédula de identidad"
+          >
+
+        </div>
+
+        <!-- Descripción -->
+        <div class="campo">
+
+          <label for="requisito-descripcion">Descripción</label>
+
+          <textarea
+            id="requisito-descripcion"
+            rows="3"
+            [(ngModel)]="nuevoRequisitoDescripcion"
+            placeholder="Describe el documento solicitado"
+          ></textarea>
+
+        </div>
+
+        <!-- Orden de visualización -->
+        <div class="campo">
+
+          <label for="requisito-orden">Orden de visualización</label>
+
+          <input
+            id="requisito-orden"
+            type="number"
+            min="0"
+            [(ngModel)]="nuevoRequisitoOrden"
+          >
+
+        </div>
+
+        <!-- Obligatoriedad -->
+        <label class="opcion-requisito-obligatorio">
+
+          <input
+            type="checkbox"
+            [checked]="nuevoRequisitoObligatorio"
+            (change)="nuevoRequisitoObligatorio = $any($event.target).checked"
+          >
+
+          <span>Este requisito es obligatorio</span>
+
+        </label>
+
+        <!-- Acciones del editor -->
+        <div class="acciones-editor">
+
+          <button
+            type="button"
+            class="btn-cancelar-editor"
+            (click)="cancelarEditorRequisito()"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="button"
+            class="btn-guardar-editor"
+            [disabled]="!nuevoRequisitoCodigo.trim() || !nuevoRequisitoNombre.trim() || guardandoRequisito"
+            (click)="guardarRequisito()"
+          >
+            {{ guardandoRequisito ? 'Guardando...' : 'Guardar requisito' }}
           </button>
 
         </div>

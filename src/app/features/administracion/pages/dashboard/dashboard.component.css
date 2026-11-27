@@ -1,0 +1,277 @@
+﻿
+@reference "../../../../../styles.css";
+
+/* =========================================================
+   CONTENEDOR PRINCIPAL
+   ========================================================= */
+
+.pagina-dashboard {
+  @apply w-full mx-auto flex flex-col gap-6;
+
+  max-width: 1500px;
+  padding: 12px 4px 32px;
+  color: #49352D;
+}
+
+
+/* =========================================================
+   ENCABEZADO
+   ========================================================= */
+
+.encabezado-dashboard {
+  @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
+
+  margin-bottom: 8px;
+}
+
+.encabezado-dashboard__texto {
+  @apply flex flex-col gap-2;
+}
+
+.titulo-dashboard {
+  @apply text-3xl font-extrabold tracking-tight;
+
+  font-size: 29px;
+  line-height: 1.2;
+  color: #49352D;
+}
+
+.subtitulo-dashboard {
+  @apply text-sm;
+
+  color: #826D60;
+}
+
+.etiqueta-demostracion {
+  @apply w-fit rounded-full px-3 py-1 text-xs font-bold;
+
+  color: #873F2B;
+  background-color: #F8E9DF;
+  border: 1px solid #E5C8B6;
+}
+
+
+/* =========================================================
+   ESTADOS DE CARGA Y ERROR
+   ========================================================= */
+
+.estado-carga {
+  @apply flex items-center justify-center rounded-xl p-10;
+
+  background-color: #FFFFFF;
+  border: 1px solid #F0E2D7;
+  color: #826D60;
+}
+
+.estado-carga p {
+  @apply text-sm;
+}
+
+.estado-error {
+  @apply rounded-xl p-5 text-sm;
+
+  color: #B42318;
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+}
+
+
+/* =========================================================
+   INDICADORES PRINCIPALES
+   ========================================================= */
+
+.grid-indicadores {
+  @apply grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4;
+}
+
+.tarjeta-indicador {
+  @apply flex flex-col gap-2 rounded-xl p-5;
+
+  min-width: 0;
+  background-color: #FFFFFF;
+  border: 1px solid #F0E2D7;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px rgba(73, 53, 45, 0.055);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.tarjeta-indicador:hover {
+  box-shadow: 0 7px 18px rgba(73, 53, 45, 0.09);
+  transform: translateY(-2px);
+}
+
+.tarjeta-indicador h2 {
+  @apply text-sm font-semibold;
+
+  color: #826D60;
+}
+
+.valor-indicador {
+  @apply text-3xl font-extrabold;
+
+  color: #49352D;
+  line-height: 1.2;
+}
+
+.tarjeta-indicador > span {
+  @apply text-xs;
+
+  color: #826D60;
+}
+
+
+/* =========================================================
+   REQUISITOS DOCUMENTALES
+   ========================================================= */
+
+.grid-requisitos {
+  @apply grid grid-cols-1 sm:grid-cols-2 gap-4;
+}
+
+.tarjeta-requisito {
+  @apply flex flex-col gap-2 rounded-xl p-5;
+
+  background-color: #FFFFFF;
+  border: 1px solid #F0E2D7;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px rgba(73, 53, 45, 0.055);
+}
+
+.tarjeta-requisito h2 {
+  @apply text-sm font-semibold;
+
+  color: #826D60;
+}
+
+.valor-requisito {
+  @apply text-2xl font-extrabold;
+}
+
+.valor-requisito--cumplido {
+  color: #52765B;
+}
+
+.valor-requisito--pendiente {
+  color: #AE6043;
+}
+
+
+/* =========================================================
+   DISTRIBUCIÃ“N DE LEGAJOS
+   ========================================================= */
+
+.grid-distribucion {
+  @apply grid grid-cols-1 lg:grid-cols-2 gap-5;
+}
+
+.panel-distribucion {
+  @apply flex min-w-0 flex-col gap-5 p-5;
+
+  background-color: #FFFFFF;
+  border: 1px solid #F0E2D7;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px rgba(73, 53, 45, 0.055);
+}
+
+.encabezado-panel {
+  @apply flex flex-col gap-1;
+}
+
+.encabezado-panel h2 {
+  @apply font-extrabold;
+
+  color: #49352D;
+}
+
+.encabezado-panel p {
+  @apply text-sm;
+
+  color: #826D60;
+}
+
+
+/* =========================================================
+   DISTRIBUCIÃ“N POR ESTADO
+   ========================================================= */
+
+.item-distribucion {
+  @apply flex flex-col gap-2;
+}
+
+.item-distribucion__datos {
+  @apply flex justify-between gap-3 text-sm;
+
+  color: #49352D;
+}
+
+.item-distribucion__cantidad {
+  @apply font-bold;
+}
+
+.barra-progreso {
+  @apply h-3 overflow-hidden rounded-full;
+
+  background-color: #F0E5D9;
+}
+
+.barra-progreso__valor {
+  @apply h-full rounded-full;
+
+  background-color: #AE6043;
+  transition: width 0.3s ease;
+}
+
+
+/* =========================================================
+   DISTRIBUCIÃ“N POR CATEGORÃA
+   ========================================================= */
+
+.item-categoria {
+  @apply flex items-center justify-between gap-3 pb-3;
+
+  border-bottom: 1px solid #F0E5D9;
+}
+
+.item-categoria:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.item-categoria__nombre {
+  @apply text-sm font-medium;
+
+  color: #49352D;
+}
+
+.item-categoria__cantidad {
+  @apply rounded-lg px-3 py-1 text-sm font-bold;
+
+  color: #873F2B;
+  background-color: #F3E2D5;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 640px) {
+  .pagina-dashboard {
+    padding: 12px 4px 24px;
+  }
+
+  .titulo-dashboard {
+    font-size: 25px;
+  }
+
+  .encabezado-dashboard {
+    margin-bottom: 4px;
+  }
+
+  .tarjeta-indicador,
+  .tarjeta-requisito,
+  .panel-distribucion {
+    padding: 17px;
+  }
+}
+

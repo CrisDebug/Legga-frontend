@@ -1,181 +1,349 @@
 ﻿
-/* ==================================================
-   CONFIGURACIÓN GENERAL
-================================================== */
+/* =========================================================
+   LEGGA - LISTADO DE CATEGORÍAS
+   Diseño alineado con el módulo de Legajos
+   Responsive: escritorio, tablet y móvil
+   ========================================================= */
+
+
+/* =========================================================
+   1. CONFIGURACIÓN GENERAL
+   ========================================================= */
+
 :host {
   display: block;
   width: 100%;
   min-width: 0;
-  color: #49352D;
   font-family: 'Nunito Sans', sans-serif;
+  color: #49352D;
 }
 
 .pagina-categorias {
   width: 100%;
-  min-width: 0;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 12px 4px 32px;
   box-sizing: border-box;
 }
 
-/* ==================================================
-   ENCABEZADO
-================================================== */
-.encabezado-categorias {
-  width: 100%;
-  margin-bottom: 26px;
-}
 
-.titulo-categorias {
+/* =========================================================
+   2. ENCABEZADO DE LA PÁGINA
+   ========================================================= */
+
+.encabezado-categorias {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
+  margin-bottom: 28px;
 }
 
 .titulo-categorias h1 {
-  margin: 0 0 6px;
+  margin: 0;
   color: #49352D;
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 29px;
+  font-weight: 800;
+  line-height: 1.2;
 }
 
 .titulo-categorias p {
-  margin: 0;
+  margin: 8px 0 0;
   color: #826D60;
   font-size: 14px;
+  font-weight: 400;
 }
 
-/* ==================================================
-   BOTÓN NUEVA CATEGORÍA
-================================================== */
-.boton-nueva-categoria {
+
+/* =========================================================
+   3. PANEL DE BÚSQUEDA Y ACCIONES
+   ========================================================= */
+
+.barra-acciones-categorias {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  width: 100%;
+  padding: 17px;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+
+  background: #FFFAF5;
+  border: 1px solid #F0E2D7;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgba(73, 53, 45, .04);
+}
+
+
+/* =========================================================
+   4. CAMPO DE BÚSQUEDA
+   ========================================================= */
+
+.campo-busqueda-categorias {
+  flex: 1;
+  min-width: 180px;
+}
+
+.input-con-icono {
+  position: relative;
+  width: 100%;
+  height: 45px;
+}
+
+.input-con-icono svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  width: 18px;
+  height: 18px;
+
+  fill: none;
+  stroke: #AE6043;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.input-con-icono input {
+  width: 100%;
+  height: 45px;
+  padding: 0 12px 0 40px;
+  box-sizing: border-box;
+
+  border: 1px solid #E8D2C2;
+  border-radius: 10px;
+
+  background: #FFFFFF;
+  color: #49352D;
+
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.input-con-icono input::placeholder {
+  color: #A49387;
+}
+
+/* El buscador es únicamente visual en esta etapa */
+.input-con-icono input:disabled {
+  opacity: 1;
+  cursor: default;
+  -webkit-text-fill-color: #49352D;
+}
+
+
+/* =========================================================
+   5. BOTÓN NUEVA CATEGORÍA
+   ========================================================= */
+
+.btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  flex-shrink: 0;
+
+  flex: 0 0 auto;
+  height: 45px;
+  min-height: 45px;
+  align-self: flex-end;
+
+  padding: 0 18px;
+  box-sizing: border-box;
+
+  border: none;
+  border-radius: 10px;
+
+  background: #AE6043;
+  color: #FFFFFF;
+
+  font-size: 14px;
+  font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition: background-color .2s ease, transform .2s ease;
+}
+
+.btn-primary:hover {
+  background: #934C33;
+  transform: translateY(-1px);
 }
 
 .boton-nueva-categoria svg {
-  width: 17px;
-  height: 17px;
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
 }
 
-/* ==================================================
-   CUADRÍCULA DE CATEGORÍAS
-================================================== */
+
+/* =========================================================
+   6. CONTENIDO PRINCIPAL
+   ========================================================= */
+
 .contenido-categorias {
   width: 100%;
   min-width: 0;
 }
 
+
+/* =========================================================
+   7. DISTRIBUCIÓN DE TARJETAS
+   Dos columnas en escritorio
+   ========================================================= */
+
 .grid-categorias {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 270px), 1fr)
-  );
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   width: 100%;
 }
 
-/* ==================================================
-   TARJETA DE CATEGORÍA
-================================================== */
+
+/* =========================================================
+   8. TARJETA INDIVIDUAL
+   Tamaño compacto
+   ========================================================= */
+
 .tarjeta-categoria {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+
   min-width: 0;
-  min-height: 190px;
-  padding: 22px;
+  min-height: 150px;
+  padding: 16px;
   box-sizing: border-box;
 
-  background: #FFFAF5;
-  border: 1px solid #E8D8C8;
-  border-radius: 9px;
+  background: #FFFFFF;
+  border: 1px solid #F0E2D7;
+  border-radius: 15px;
 
-  box-shadow: 0 3px 12px rgb(174 96 67 / 8%);
+  box-shadow: 0 4px 14px rgba(73, 53, 45, .055);
 
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform .2s ease,
+    box-shadow .2s ease;
 }
 
 .tarjeta-categoria:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 16px rgb(174 96 67 / 13%);
+  transform: translateY(-3px);
+  box-shadow: 0 9px 22px rgba(73, 53, 45, .10);
 }
 
-/* ==================================================
-   INFORMACIÓN DE LA CATEGORÍA
-================================================== */
+
+/* =========================================================
+   9. INFORMACIÓN DE LA CATEGORÍA
+   ========================================================= */
+
 .informacion-categoria {
   display: flex;
   align-items: flex-start;
   gap: 14px;
+  min-width: 0;
 }
+
+
+/* =========================================================
+   10. ICONO DE CAPAS
+   ========================================================= */
 
 .icono-categoria {
   display: flex;
   align-items: center;
   justify-content: center;
+
   width: 42px;
   height: 42px;
   flex: 0 0 42px;
 
+  border-radius: 10px;
   background: #F8EFE6;
-  border-radius: 9px;
+  color: #AE6043;
 }
 
 .icono-categoria svg {
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
+
   fill: none;
-  stroke: #AE6043;
+  stroke: currentColor;
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
+
+/* =========================================================
+   11. NOMBRE Y DESCRIPCIÓN
+   ========================================================= */
+
 .texto-categoria {
   min-width: 0;
+  flex: 1;
 }
 
 .texto-categoria h2 {
   margin: 2px 0 8px;
+
   color: #49352D;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.35;
+
   overflow-wrap: anywhere;
 }
 
 .texto-categoria p {
   margin: 0;
+
   color: #826D60;
   font-size: 13px;
+  font-weight: 500;
   line-height: 1.6;
+
   overflow-wrap: anywhere;
 }
 
-/* ==================================================
-   ACCIÓN DE LA TARJETA
-================================================== */
+
+/* =========================================================
+   12. PIE DE TARJETA
+   ========================================================= */
+
 .acciones-categoria {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  margin-top: 24px;
-  padding-top: 14px;
-  border-top: 1px solid #F0E5D9;
+  gap: 12px;
+
+  margin-top: 18px;
+  padding-top: 12px;
+
+  border-top: 1px solid #F0E2D7;
 }
+
+
+/* =========================================================
+   13. ENLACE ADMINISTRAR CATEGORÍA
+   ========================================================= */
 
 .btn-administrar {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
 
   color: #AE6043;
@@ -183,7 +351,7 @@
   font-weight: 700;
   text-decoration: none;
 
-  transition: color 0.2s ease;
+  transition: color .2s ease;
 }
 
 .btn-administrar:hover {
@@ -193,6 +361,7 @@
 .btn-administrar svg {
   width: 16px;
   height: 16px;
+
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -200,15 +369,30 @@
   stroke-linejoin: round;
 }
 
-/* ==================================================
-   ESTADOS VACÍOS Y DE CARGA
-================================================== */
+
+/* =========================================================
+   14. ESTADOS DE CARGA Y LISTADO VACÍO
+   ========================================================= */
+
 .estado-categorias {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 150px;
   padding: 42px 20px;
+  box-sizing: border-box;
+
   background: #FFFAF5;
-  border-radius: 9px;
+  border: 1px solid #F0E2D7;
+  border-radius: 15px;
+
   text-align: center;
-  box-shadow: 0 3px 12px rgb(174 96 67 / 7%);
+  box-shadow: 0 3px 12px rgba(73, 53, 45, .04);
+
+  color: #826D60;
+  font-size: 14px;
 }
 
 .estado-categorias h2 {
@@ -223,58 +407,88 @@
   font-size: 14px;
 }
 
-/* ==================================================
-   TABLET
-================================================== */
-@media (max-width: 768px) {
+
+/* =========================================================
+   15. TABLET
+   ========================================================= */
+
+@media (max-width: 1050px) {
+
   .grid-categorias {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
 
-  .tarjeta-categoria {
-    padding: 19px;
+  .barra-acciones-categorias {
+    flex-wrap: wrap;
   }
+
 }
 
-/* ==================================================
-   MÓVIL
-================================================== */
-@media (max-width: 560px) {
-  .encabezado-categorias {
-    margin-bottom: 20px;
+
+/* =========================================================
+   16. MÓVIL
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+  .pagina-categorias {
+    padding: 8px 2px 25px;
   }
 
-  .titulo-categorias {
+  .encabezado-categorias {
     align-items: stretch;
     flex-direction: column;
     gap: 16px;
+    margin-bottom: 20px;
   }
 
   .titulo-categorias h1 {
-    font-size: 22px;
+    font-size: 25px;
+  }
+
+  .titulo-categorias p {
+    font-size: 13px;
+  }
+
+  .barra-acciones-categorias {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .campo-busqueda-categorias {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    flex: none;
   }
 
   .boton-nueva-categoria {
     width: 100%;
-    min-height: 44px;
-    box-sizing: border-box;
+    align-self: stretch;
   }
 
   .grid-categorias {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
 
   .tarjeta-categoria {
-    min-height: 175px;
-    padding: 18px;
+    min-height: 140px;
+    padding: 14px;
   }
+
 }
 
-/* ==================================================
-   MÓVILES PEQUEÑOS
-================================================== */
+
+/* =========================================================
+   17. MÓVILES PEQUEÑOS
+   ========================================================= */
+
 @media (max-width: 360px) {
+
   .tarjeta-categoria {
     padding: 15px;
   }
@@ -288,4 +502,5 @@
     height: 36px;
     flex-basis: 36px;
   }
+
 }

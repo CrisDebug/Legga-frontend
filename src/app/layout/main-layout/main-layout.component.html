@@ -6,19 +6,28 @@
        ================================================== -->
 
   <header class="barra-movil">
+
     <button
       class="boton-menu"
       type="button"
       (click)="alternarMenu()"
       [attr.aria-expanded]="menuAbierto"
       aria-label="Abrir o cerrar menú">
+
       ☰
+
     </button>
 
-    <img class="logo-movil" src="/legga-logo.svg" alt="LEGGA">
+    <img
+      class="logo-movil"
+      src="/legga-logo.svg"
+      alt="LEGGA">
+
   </header>
 
-  <!-- Fondo para cerrar el menú móvil -->
+  <!-- ==================================================
+       2. FONDO PARA CERRAR EL MENÚ MÓVIL
+       ================================================== -->
 
   <div
     class="fondo-menu"
@@ -27,26 +36,37 @@
   </div>
 
   <!-- ==================================================
-       2. MENÚ LATERAL
+       3. MENÚ LATERAL
        ================================================== -->
 
-  <aside class="menu-lateral" [class.abierto]="menuAbierto">
+  <aside
+    class="menu-lateral"
+    [class.abierto]="menuAbierto">
 
     <!-- Logotipo -->
 
     <div class="marca">
-      <img src="/legga-logo.svg" alt="LEGGA">
+
+      <img
+        src="/legga-logo.svg"
+        alt="LEGGA">
+
     </div>
 
     <!-- ==================================================
-         3. NAVEGACIÓN PRINCIPAL
+         4. NAVEGACIÓN PRINCIPAL
+         Solo muestra opciones autorizadas.
          ================================================== -->
 
-    <nav class="navegacion" aria-label="Navegación principal">
+    <nav
+      class="navegacion"
+      aria-label="Navegación principal">
 
-      <!-- Opciones principales -->
+      @for (
+        opcion of opcionesMenuVisibles;
+        track opcion.ruta
+      ) {
 
-      @for (opcion of opcionesMenu; track opcion.ruta) {
         <a
           class="enlace-menu"
           [routerLink]="opcion.ruta"
@@ -60,52 +80,21 @@
             class="icono-menu">
           </lucide-icon>
 
-          <span>{{ opcion.etiqueta }}</span>
+          <span>
+            {{ opcion.etiqueta }}
+          </span>
+
         </a>
+
       }
-
-      <!-- Configuración: acceso independiente -->
-
-      <a
-        class="enlace-menu"
-        routerLink="/configuracion"
-        routerLinkActive="activo"
-        [routerLinkActiveOptions]="{ exact: true }"
-        (click)="cerrarMenu()">
-
-        <lucide-icon
-          [img]="iconos.Settings"
-          [size]="19"
-          class="icono-menu">
-        </lucide-icon>
-
-        <span>Configuración</span>
-      </a>
 
     </nav>
 
     <!-- ==================================================
-         4. OPCIONES INFERIORES
+         5. OPCIONES INFERIORES
          ================================================== -->
 
     <div class="menu-inferior">
-
-      <!-- Mi perfil -->
-
-      <a
-        class="enlace-menu enlace-perfil"
-        [routerLink]="opcionPerfil.ruta"
-        routerLinkActive="activo"
-        (click)="cerrarMenu()">
-
-        <lucide-icon
-          [img]="obtenerIcono(opcionPerfil.icono)"
-          [size]="19"
-          class="icono-menu">
-        </lucide-icon>
-
-        <span>{{ opcionPerfil.etiqueta }}</span>
-      </a>
 
       <!-- Cerrar sesión -->
 
@@ -120,7 +109,10 @@
           class="icono-menu icono-sesion">
         </lucide-icon>
 
-        <span>Cerrar sesión</span>
+        <span>
+          Cerrar sesión
+        </span>
+
       </a>
 
     </div>
@@ -128,11 +120,13 @@
   </aside>
 
   <!-- ==================================================
-       5. CONTENIDO PRINCIPAL
+       6. CONTENIDO PRINCIPAL
        ================================================== -->
 
   <main class="contenido-principal">
+
     <router-outlet />
+
   </main>
 
 </div>

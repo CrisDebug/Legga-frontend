@@ -1,6 +1,10 @@
 ﻿
 import { Component, OnInit, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet
+} from '@angular/router';
 
 import {
   LucideAngularModule,
@@ -12,7 +16,6 @@ import {
   History,
   Bell,
   Settings,
-  UserRound,
   LogOut
 } from 'lucide-angular';
 
@@ -20,6 +23,17 @@ import {
   IdentidadService,
   ContextoIdentidad
 } from '../../core/services/identidad.service';
+
+// =====================================================
+// MODELO DE OPCIÓN DEL MENÚ
+// =====================================================
+
+interface OpcionMenu {
+  etiqueta: string;
+  ruta: string;
+  icono: string;
+  permiso?: string;
+}
 
 @Component({
   selector: 'app-main-layout',
@@ -66,33 +80,87 @@ export class MainLayoutComponent implements OnInit {
     History,
     Bell,
     Settings,
-    UserRound,
     LogOut
   };
 
   // ==================================================
-  // 4. OPCIONES PRINCIPALES DE NAVEGACIÓN
+  // 4. OPCIONES DE NAVEGACIÓN Y PERMISOS
   // ==================================================
 
-  readonly opcionesMenu = [
-    { etiqueta: 'Inicio', ruta: '/dashboard', icono: 'House' },
-    { etiqueta: 'Legajos', ruta: '/legajos', icono: 'Folder' },
-    { etiqueta: 'Documentos', ruta: '/documentos', icono: 'Files' },
-    { etiqueta: 'Categorías', ruta: '/categorias', icono: 'Tags' },
-    { etiqueta: 'Completitud documental', ruta: '/completitud', icono: 'ClipboardCheck' },
-    { etiqueta: 'Trazabilidad', ruta: '/auditoria', icono: 'History' },
-    { etiqueta: 'Notificaciones', ruta: '/notificaciones', icono: 'Bell' }
+  readonly opcionesMenu: OpcionMenu[] = [
+
+    {
+      etiqueta: 'Inicio',
+      ruta: '/dashboard',
+      icono: 'House',
+      permiso: 'F-13-VER-PANEL'
+    },
+
+    {
+      etiqueta: 'Legajos',
+      ruta: '/legajos',
+      icono: 'Folder',
+      permiso: 'F-01-CONSULTAR'
+    },
+
+    {
+      etiqueta: 'Documentos',
+      ruta: '/documentos',
+      icono: 'Files',
+      permiso: 'F-11-BUSCAR-DOC'
+    },
+
+    {
+      etiqueta: 'Categorías',
+      ruta: '/categorias',
+      icono: 'Tags'
+    },
+
+    {
+      etiqueta: 'Completitud documental',
+      ruta: '/completitud',
+      icono: 'ClipboardCheck',
+      permiso: 'F-09-VER-COMPLETITUD'
+    },
+
+    {
+      etiqueta: 'Trazabilidad',
+      ruta: '/auditoria',
+      icono: 'History',
+      permiso: 'F-08-CONSULTAR-HIST'
+    },
+
+    {
+      etiqueta: 'Notificaciones',
+      ruta: '/notificaciones',
+      icono: 'Bell',
+      permiso: 'F-12-VER-NOTIF'
+    },
+
+    {
+      etiqueta: 'Configuración',
+      ruta: '/configuracion',
+      icono: 'Settings'
+    }
+
   ];
 
   // ==================================================
-  // 5. OPCIÓN DE PERFIL
+  // 5. OPCIONES VISIBLES SEGÚN LOS PERMISOS
   // ==================================================
 
-  readonly opcionPerfil = {
-    etiqueta: 'Mi perfil',
-    ruta: '/perfil',
-    icono: 'UserRound'
-  };
+  get opcionesMenuVisibles(): OpcionMenu[] {
+
+    return this.opcionesMenu.filter(opcion => {
+
+      // Las opciones sin permiso asignado permanecen visibles.
+      if (!opcion.permiso) {
+        return true;
+      }
+
+      return this.tienePermiso(opcion.permiso);
+    });
+  }
 
   // ==================================================
   // 6. INICIALIZACIÓN DEL COMPONENTE
@@ -114,6 +182,7 @@ export class MainLayoutComponent implements OnInit {
     this.identidadService.consultarContexto().subscribe({
 
       next: (contexto) => {
+
         this.contextoIdentidad = contexto;
         this.cargandoIdentidad = false;
 
@@ -121,7 +190,11 @@ export class MainLayoutComponent implements OnInit {
       },
 
       error: (error) => {
-        this.errorIdentidad = 'No fue posible obtener el contexto de identidad.';
+
+        this.contextoIdentidad = null;
+        this.errorIdentidad =
+          'No fue posible obtener el contexto de identidad.';
+
         this.cargandoIdentidad = false;
 
         console.error('Error al consultar identidad LEGGA:', error);
@@ -165,18 +238,24 @@ export class MainLayoutComponent implements OnInit {
   obtenerIcono(nombre: string) {
     return this.iconos[nombre as keyof typeof this.iconos];
   }
-  //cerrar session
+
+  // ==================================================
+  // 11. CERRAR SESIÓN
+  // ==================================================
+
   cerrarSesion(): void {
-  const bffUrl =
-    'https://ca-legga-documentos.kindsand-630031cb.chilecentral.azurecontainerapps.io';
 
-  const destino =
-    'https://agreeable-forest-0ef55150f.3.azurestaticapps.net/login-elegante';
+    const bffUrl =
+      'https://ca-legga-documentos.kindsand-630031cb.chilecentral.azurecontainerapps.io';
 
-  const logoutUrl =
-    `${bffUrl}/.auth/logout` +
-    `?post_logout_redirect_uri=${encodeURIComponent(destino)}`;
+    const destino =
+      'https://agreeable-forest-0ef55150f.3.azurestaticapps.net/login-elegante';
 
-  window.location.href = logoutUrl;
-}
+    const logoutUrl =
+      `${bffUrl}/.auth/logout` +
+      `?post_logout_redirect_uri=${encodeURIComponent(destino)}`;
+
+    window.location.href = logoutUrl;
+  }
+
 }

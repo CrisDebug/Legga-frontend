@@ -2,118 +2,86 @@
 <section class="pagina-detalle">
 
   @if (cargando) {
-
     <div class="mensaje-estado">
       Cargando información del legajo...
     </div>
-
   } @else if (error) {
-
     <div class="mensaje-estado mensaje-error" role="alert">
       {{ error }}
     </div>
-
   } @else if (legajo) {
-
-    <!-- =================================================
-         NAVEGACIÓN
-         ================================================= -->
 
     <a class="btn-volver" routerLink="/legajos">
       <span class="icono-volver" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="m15 18-6-6 6-6"></path>
         </svg>
       </span>
       Volver a legajos
     </a>
 
-    <!-- =================================================
-         ENCABEZADO
-         ================================================= -->
-
     <header class="encabezado">
       <h1>Detalle del legajo</h1>
       <p>Consulta la información del legajo y sus documentos asociados.</p>
     </header>
 
-    <!-- =================================================
-         TARJETA SUPERIOR DEL LEGAJO
-         ================================================= -->
-
     <article class="tarjeta-principal">
-
       <div class="identidad-legajo">
-
-        <!-- Icono de carpeta -->
         <div class="icono-carpeta" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
           </svg>
         </div>
 
-        <!-- Datos principales -->
         <div class="datos-identificacion">
-          <span class="identificador">
-            {{ legajo.id }}
-          </span>
-
+          <span class="identificador">{{ legajo.id }}</span>
           <h2>{{ legajo.titulo }}</h2>
 
           <div class="categoria">
-            <svg viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round"
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
               aria-hidden="true">
               <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
             </svg>
-
             <span>Categoría: {{ legajo.categoriaNombre }}</span>
           </div>
         </div>
-
       </div>
 
-      <!-- Estado y acciones -->
       <div class="acciones-principales">
-
         <span
           class="estado-legajo"
           [class.estado-activo]="legajo.estado === 'ACTIVO'"
-          [class.estado-archivado]="legajo.estado === 'ARCHIVADO'"
-        >
+          [class.estado-archivado]="legajo.estado === 'ARCHIVADO'">
           {{ legajo.estado === 'ACTIVO' ? 'Activo' : 'Archivado' }}
         </span>
 
         <div class="separador-acciones"></div>
 
-        <a
-          class="btn-editar"
-          [routerLink]="['/legajos', legajo.id, 'editar']"
-        >
-          <svg viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round"
-            aria-hidden="true">
-            <path d="m16 4 4 4"></path>
-            <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"></path>
-          </svg>
-          Editar
-        </a>
+        @if (legajo.estado !== 'ARCHIVADO') {
+          <a
+            class="btn-editar"
+            [routerLink]="['/legajos', legajo.id, 'editar']">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="m16 4 4 4"></path>
+              <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"></path>
+            </svg>
+            Editar
+          </a>
+        }
 
         <button
           type="button"
           class="btn-archivar"
-          disabled
-          title="Funcionalidad pendiente de integración"
-        >
-          <svg viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round"
+          [disabled]="legajo.estado === 'ARCHIVADO'"
+          (click)="archivarLegajo()"
+          title="Archivar legajo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
             aria-hidden="true">
             <rect x="3" y="4" width="18" height="5" rx="1"></rect>
             <path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path>
@@ -122,14 +90,19 @@
           Archivar
         </button>
 
+        @if (legajo.estado === 'ARCHIVADO') {
+          <button
+            type="button"
+            class="btn-archivar"
+            (click)="reactivarLegajo()"
+            title="Reactivar legajo">
+            Reactivar
+          </button>
+        }
       </div>
-
     </article>
 
-    <!-- =================================================
-         PESTAÑAS
-         ================================================= -->
-
+    <!-- PESTAÑAS -->
     <nav class="pestanas" aria-label="Secciones del legajo">
 
       <button
@@ -137,11 +110,9 @@
         class="pestana"
         [class.pestana-activa]="pestanaActiva === 'informacion'"
         [attr.aria-pressed]="pestanaActiva === 'informacion'"
-        (click)="cambiarPestana('informacion')"
-      >
-        <svg viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round"
+        (click)="cambiarPestana('informacion')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
           aria-hidden="true">
           <path d="M12 8v.01M12 12v4"></path>
           <circle cx="12" cy="12" r="9"></circle>
@@ -154,11 +125,9 @@
         class="pestana"
         [class.pestana-activa]="pestanaActiva === 'documentos'"
         [attr.aria-pressed]="pestanaActiva === 'documentos'"
-        (click)="cambiarPestana('documentos')"
-      >
-        <svg viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round"
+        (click)="cambiarPestana('documentos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
           aria-hidden="true">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
           <path d="M14 2v6h6M8 13h8M8 17h8"></path>
@@ -166,19 +135,28 @@
         Documentos
       </button>
 
+      <button
+        type="button"
+        class="pestana"
+        [class.pestana-activa]="pestanaActiva === 'formulario'"
+        [attr.aria-pressed]="pestanaActiva === 'formulario'"
+        (click)="cambiarPestana('formulario')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true">
+          <path d="M8 6h13M8 12h13M8 18h13"></path>
+          <path d="M3 6h.01M3 12h.01M3 18h.01"></path>
+        </svg>
+        Formulario
+      </button>
+
     </nav>
 
-    <!-- =================================================
-         PESTAÑA INFORMACIÓN
-         ================================================= -->
-
+    <!-- PESTAÑA INFORMACIÓN -->
     @if (pestanaActiva === 'informacion') {
-
       <div class="contenido-pestana">
 
-        <!-- Panel izquierdo: información del legajo -->
         <section class="panel-informacion">
-
           <h3>Información del legajo</h3>
 
           <div class="fila-informacion">
@@ -207,8 +185,7 @@
               <span
                 class="estado-legajo estado-tabla"
                 [class.estado-activo]="legajo.estado === 'ACTIVO'"
-                [class.estado-archivado]="legajo.estado === 'ARCHIVADO'"
-              >
+                [class.estado-archivado]="legajo.estado === 'ARCHIVADO'">
                 {{ legajo.estado === 'ACTIVO' ? 'Activo' : 'Archivado' }}
               </span>
             </strong>
@@ -228,91 +205,475 @@
             <span>Última actualización</span>
             <strong>{{ formatearFecha(legajo.updatedAt) }}</strong>
           </div>
-
         </section>
 
-        <!-- Panel derecho: documentos asociados -->
-        <section class="panel-documentos">
+        <section class="panel-requisitos-legajo">
 
-          <header class="cabecera-documentos">
-            <h3>Documentos asociados</h3>
+          <div class="seccion-requisitos">
+            <header class="cabecera-requisitos">
+              <h3>Requisitos documentales</h3>
+              <span>{{ requisitos.length }} requisitos</span>
+            </header>
 
-            <button
-              type="button"
-              class="btn-agregar-documento"
-              disabled
-              title="Funcionalidad pendiente de integración"
-            >
-              <span aria-hidden="true">+</span>
-              Agregar documento
-            </button>
-          </header>
+            @if (cargandoRequisitos) {
+              <div class="estado-requisitos">
+                Cargando requisitos documentales...
+              </div>
+            } @else if (errorRequisitos) {
+              <div class="estado-requisitos mensaje-error" role="alert">
+                {{ errorRequisitos }}
+              </div>
+            } @else if (requisitos.length > 0) {
+              <div class="lista-requisitos-legajo">
+                @for (requisito of requisitos; track requisito.id) {
+                  <article class="requisito-legajo">
+                    <div class="requisito-icono">
+                      <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <path d="M14 2v6h6"></path>
+                        <path d="M8 13h8M8 17h5"></path>
+                      </svg>
+                    </div>
 
-          <div class="documentos-vacios">
-            <svg viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="1.6"
-              stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <path d="M14 2v6h6M8 13h8M8 17h5"></path>
-            </svg>
+                    <div class="requisito-contenido">
+                      <strong>{{ requisito.nombre }}</strong>
+                      <span>
+                        Código: {{ requisito.codigo }}
+                        ·
+                        {{ requisito.obligatorio ? 'Obligatorio' : 'Opcional' }}
+                      </span>
+                    </div>
 
-            <strong>Sin documentos asociados</strong>
+                    <span
+                      class="etiqueta-requisito"
+                      [class.etiqueta-obligatorio]="requisito.obligatorio"
+                      [class.etiqueta-opcional]="!requisito.obligatorio">
+                      {{ requisito.obligatorio ? 'Obligatorio' : 'Opcional' }}
+                    </span>
+                  </article>
+                }
+              </div>
+            } @else {
+              <div class="estado-requisitos">
+                Esta categoría no tiene requisitos documentales configurados.
+              </div>
+            }
+          </div>
 
-            <p>
-              Los documentos de este legajo se mostrarán aquí
-              cuando se integre el módulo documental.
+          <div class="seccion-completitud">
+            <div class="cabecera-completitud">
+              <div>
+                <h3>Completitud documental</h3>
+                <p>Estado de cumplimiento de los requisitos obligatorios.</p>
+              </div>
+
+              <span class="completitud-pendiente">Pendiente</span>
+            </div>
+
+            <div class="barra-completitud">
+              <div class="progreso-completitud"></div>
+            </div>
+
+            <p class="mensaje-completitud">
+              La completitud estará disponible cuando se vinculen los
+              documentos asociados con sus respectivos requisitos.
             </p>
           </div>
 
         </section>
-
       </div>
-
     }
 
-    <!-- =================================================
-         PESTAÑA DOCUMENTOS
-         ================================================= -->
+    
+<!-- PESTAÑA DOCUMENTOS -->
+@if (pestanaActiva === 'documentos') {
+  <section class="documentos-layout">
 
-    @if (pestanaActiva === 'documentos') {
+    <!-- COLUMNA IZQUIERDA -->
+    <div class="documentos-columna-principal">
 
-      <section class="panel-documentos panel-documentos-completo">
+      <!-- CHECKLIST Y PROGRESO -->
+      <section class="panel-documentos panel-checklist">
 
         <header class="cabecera-documentos">
-          <h3>Documentos asociados</h3>
+          <div>
+            <h3>Requisitos documentales</h3>
+            <p class="subtitulo-documentos">
+              Documentos necesarios para completar este legajo.
+            </p>
+          </div>
 
-          <button
-            type="button"
-            class="btn-agregar-documento"
-            disabled
-            title="Funcionalidad pendiente de integración"
-          >
-            <span aria-hidden="true">+</span>
-            Agregar documento
-          </button>
+          <span class="contador-documentos">
+            {{ requisitosCumplidos }}/{{ totalRequisitosObligatorios }}
+          </span>
         </header>
 
-        <div class="documentos-vacios">
-          <svg viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.6"
-            stroke-linecap="round" stroke-linejoin="round"
-            aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <path d="M14 2v6h6M8 13h8M8 17h5"></path>
-          </svg>
+        <div class="resumen-cumplimiento">
+          <div class="resumen-cumplimiento-texto">
+            <strong>{{ porcentajeCumplimiento }}%</strong>
+            <span>de cumplimiento</span>
+          </div>
 
-          <strong>Sin documentos asociados</strong>
-
-          <p>
-            La gestión documental estará disponible
-            cuando se integre el módulo correspondiente.
-          </p>
+          <span
+            class="estado-cumplimiento"
+            [class.completitud-total]="porcentajeCumplimiento === 100"
+            [class.completitud-parcial]="porcentajeCumplimiento < 100">
+            {{ porcentajeCumplimiento === 100 ? 'Completado' : 'Pendiente' }}
+          </span>
         </div>
+
+        <div
+          class="barra-progreso-documentos"
+          role="progressbar"
+          [attr.aria-valuenow]="porcentajeCumplimiento"
+          aria-valuemin="0"
+          aria-valuemax="100">
+          <div
+            class="barra-progreso-valor"
+            [style.width.%]="porcentajeCumplimiento">
+          </div>
+        </div>
+
+        @if (cargandoRequisitos) {
+          <div class="estado-documentos">
+            Cargando requisitos...
+          </div>
+        } @else if (errorRequisitos) {
+          <div class="estado-documentos mensaje-error">
+            {{ errorRequisitos }}
+          </div>
+        } @else if (requisitos.length > 0) {
+
+          <div class="lista-checklist-documentos">
+
+            @for (requisito of requisitos; track requisito.id) {
+              @if (requisito.activo) {
+
+                <article class="item-checklist-documento">
+
+                  <div
+                    class="icono-checklist"
+                    [class.icono-checklist-completo]="requisitoEstaCargado(requisito.id)">
+                    @if (requisitoEstaCargado(requisito.id)) {
+                      <span>✓</span>
+                    } @else {
+                      <span>!</span>
+                    }
+                  </div>
+
+                  <div class="datos-checklist">
+                    <strong>{{ requisito.nombre }}</strong>
+                    <span>
+                      {{ requisito.obligatorio ? 'Obligatorio' : 'Opcional' }}
+                      ·
+                      {{ requisito.codigo }}
+                    </span>
+                  </div>
+
+                  <span
+                    class="estado-checklist"
+                    [class.checklist-cargado]="requisitoEstaCargado(requisito.id)"
+                    [class.checklist-pendiente]="!requisitoEstaCargado(requisito.id)">
+                    {{ requisitoEstaCargado(requisito.id) ? 'Cargado' : 'Pendiente' }}
+                  </span>
+
+                  <label
+                    class="btn-subir-requisito"
+                    [class.btn-subir-deshabilitado]="subiendoDocumento"
+                    [title]="'Subir documento para ' + requisito.nombre">
+
+                    {{ requisitoEnCarga === requisito.id ? 'Subiendo...' : 'Subir documento' }}
+
+                    <input
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      [disabled]="subiendoDocumento"
+                      (change)="cargarDocumentoDesdeInput($event, requisito.id)">
+                  </label>
+
+                </article>
+              }
+            }
+
+          </div>
+
+        } @else {
+          <div class="estado-documentos">
+            Esta categoría no tiene requisitos documentales configurados.
+          </div>
+        }
+
+        @if (mensajeExitoDocumento) {
+          <div class="mensaje-documento-exito" role="status">
+            {{ mensajeExitoDocumento }}
+          </div>
+        }
+
+        @if (errorDocumentos) {
+          <div class="mensaje-documento-error" role="alert">
+            {{ errorDocumentos }}
+          </div>
+        }
 
       </section>
 
-    }
+      <!-- LISTADO DE DOCUMENTOS -->
+      <section class="panel-documentos panel-listado-documentos">
+
+        <header class="cabecera-documentos">
+          <div>
+            <h3>Documentos asociados</h3>
+            <p class="subtitulo-documentos">
+              Archivos cargados en este legajo.
+            </p>
+          </div>
+
+          <span class="contador-documentos">
+            {{ documentos.length }} archivos
+          </span>
+        </header>
+
+        @if (cargandoDocumentos) {
+          <div class="estado-documentos">
+            Cargando documentos...
+          </div>
+        } @else if (documentos.length > 0) {
+
+          <div class="tabla-documentos-contenedor">
+            <table class="tabla-documentos">
+              <thead>
+                <tr>
+                  <th>Documento</th>
+                  <th>Requisito</th>
+                  <th>Tamaño</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (documento of documentos; track documento.id) {
+                  @if (documento.estado === 'ASOCIADO') {
+                    <tr
+                      [class.documento-seleccionado]="documentoSeleccionado?.id === documento.id"
+                      (click)="seleccionarDocumento(documento)">
+
+                      <td>
+                        <div class="nombre-documento-tabla">
+                          <span class="icono-archivo">📄</span>
+                          <span>{{ documento.nombreVisible || documento.nombreOriginal }}</span>
+                        </div>
+                      </td>
+
+                      <td>
+                        {{ obtenerNombreRequisitoDocumento(documento) }}
+                      </td>
+
+                      <td>{{ formatearTamano(documento.tamanoBytes) }}</td>
+
+                      <td>{{ formatearFecha(documento.createdAt) }}</td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+
+        } @else {
+          <div class="documentos-vacios">
+            <strong>Sin documentos asociados</strong>
+            <p>
+              Cuando cargues documentos desde los requisitos,
+              aparecerán en este listado.
+            </p>
+          </div>
+        }
+
+      </section>
+
+    </div>
+
+    <!-- COLUMNA DERECHA: VISOR -->
+    <aside class="panel-documentos panel-vista-documento">
+
+  @if (documentoSeleccionado) {
+
+    <app-visor-documental
+      [documentoId]="documentoSeleccionado.id"
+      [nombreArchivo]="documentoSeleccionado.nombreVisible || documentoSeleccionado.nombreOriginal"
+      [tipoMime]="documentoSeleccionado.tipoMime"
+      (cerrado)="cerrarVisor()">
+    </app-visor-documental>
+
+  } @else {
+
+    <header class="cabecera-vista-documento">
+      <div>
+        <h3>Vista previa</h3>
+        <p class="subtitulo-documentos">
+          Previsualización del documento seleccionado.
+        </p>
+      </div>
+    </header>
+
+    <div class="visor-documento-vacio">
+      <span class="visor-icono">📂</span>
+
+      <strong>Selecciona un documento</strong>
+
+      <p>
+        Selecciona un archivo de la lista para visualizarlo en este panel.
+      </p>
+    </div>
+
+  }
+
+</aside>
+
+  </section>
+}
+    
+@if (pestanaActiva === 'formulario') {
+  <section class="panel-formulario">
+
+    <header class="cabecera-formulario">
+      <h3>Formulario del legajo</h3>
+      <p>
+        Campos definidos por la categoría
+        <strong>{{ legajo.categoriaNombre }}</strong>.
+      </p>
+    </header>
+
+    <div class="contenido-formulario-layout">
+
+      <!-- FORMULARIO: MITAD IZQUIERDA -->
+      <div class="columna-formulario">
+
+        @if (cargandoCampos) {
+          <div class="estado-formulario">
+            Cargando campos del formulario...
+          </div>
+        } @else if (errorCampos) {
+          <div class="estado-formulario mensaje-error" role="alert">
+            {{ errorCampos }}
+          </div>
+        } @else if (campos.length > 0) {
+
+          <div class="campos-formulario">
+            @for (campo of campos; track campo.id) {
+              <div class="campo-formulario">
+
+                <label [attr.for]="'campo-' + campo.id">
+                  {{ campo.etiqueta }}
+                  @if (campo.obligatorio) {
+                    <span class="campo-obligatorio">*</span>
+                  }
+                </label>
+
+                @switch (campo.tipoDato) {
+
+                  @case ('TEXTO_CORTO') {
+                    <input
+                      [id]="'campo-' + campo.id"
+                      type="text"
+                      [required]="campo.obligatorio"
+                      [placeholder]="'Ingrese ' + campo.etiqueta.toLowerCase()">
+                  }
+
+                  @case ('TEXTO_LARGO') {
+                    <textarea
+                      [id]="'campo-' + campo.id"
+                      rows="4"
+                      [required]="campo.obligatorio"
+                      [placeholder]="'Ingrese ' + campo.etiqueta.toLowerCase()"></textarea>
+                  }
+
+                  @case ('NUMERO') {
+                    <input
+                      [id]="'campo-' + campo.id"
+                      type="number"
+                      [required]="campo.obligatorio"
+                      placeholder="Ingrese un número">
+                  }
+
+                  @case ('FECHA') {
+                    <input
+                      [id]="'campo-' + campo.id"
+                      type="date"
+                      [required]="campo.obligatorio">
+                  }
+
+                  @case ('BOOLEANO') {
+                    <label class="campo-checkbox" [attr.for]="'campo-' + campo.id">
+                      <input
+                        [id]="'campo-' + campo.id"
+                        type="checkbox">
+                      <span>Sí</span>
+                    </label>
+                  }
+
+                  @case ('SELECCION_UNICA') {
+                    <select [id]="'campo-' + campo.id" disabled>
+                      <option value="">Opciones pendientes de integración</option>
+                    </select>
+                  }
+
+                  @case ('SELECCION_MULTIPLE') {
+                    <select [id]="'campo-' + campo.id" multiple disabled>
+                      <option value="">Opciones pendientes de integración</option>
+                    </select>
+                  }
+                }
+
+                @if (campo.obligatorio) {
+                  <small>Este campo es obligatorio.</small>
+                }
+
+              </div>
+            }
+          </div>
+
+          <div class="acciones-formulario">
+            <button
+              type="button"
+              class="btn-guardar-formulario"
+              disabled
+              title="La persistencia de respuestas está pendiente de implementación">
+              Guardar formulario
+            </button>
+
+            <small>
+              El almacenamiento de las respuestas estará disponible
+              en una próxima etapa.
+            </small>
+          </div>
+
+        } @else {
+          <div class="estado-formulario">
+            Esta categoría no tiene campos configurados para el formulario.
+          </div>
+        }
+
+      </div>
+
+      <!-- ESPACIO RESERVADO: MITAD DERECHA -->
+      <aside class="vista-previa-formulario">
+        <h3>Datos ingresados</h3>
+        <p>
+          En esta sección se mostrarán los datos registrados
+          en el formulario cuando se implemente su almacenamiento.
+        </p>
+
+        <div class="vista-previa-vacia">
+          <span>Los datos aparecerán aquí próximamente.</span>
+        </div>
+      </aside>
+
+    </div>
+  </section>
+}
 
   }
 

@@ -1,0 +1,86 @@
+<div class="visor-overlay">
+
+  <section class="visor-container">
+
+    <header class="visor-header">
+      <div class="archivo-info">
+        <h2>Visualización de documento</h2>
+        <span>{{ nombreArchivo }}</span>
+      </div>
+
+      <button
+        type="button"
+        class="btn-cerrar"
+        (click)="cerrar()"
+        aria-label="Cerrar visor">
+        ✕
+      </button>
+    </header>
+
+    <div class="visor-toolbar" *ngIf="!cargando && !error && urlDescarga">
+
+      <div class="zoom-controles" *ngIf="esImagen || esPdf">
+        <button type="button" (click)="disminuirZoom()">−</button>
+        <span>{{ (zoom * 100).toFixed(0) }}%</span>
+        <button type="button" (click)="aumentarZoom()">+</button>
+        <button type="button" (click)="restablecerZoom()">Restablecer</button>
+      </div>
+
+      <a
+        class="btn-descargar"
+        [href]="urlDescarga"
+        [attr.download]="nombreArchivo"
+        target="_blank"
+        rel="noopener">
+        Descargar documento
+      </a>
+
+    </div>
+
+    <main class="visor-content">
+
+      <div class="estado" *ngIf="cargando">
+        Cargando documento...
+      </div>
+
+      <div class="estado error" *ngIf="error">
+        {{ error }}
+      </div>
+
+      <div
+        class="documento-imagen"
+        *ngIf="!cargando && !error && urlDescarga && esImagen">
+
+        <img
+          [src]="urlDescarga"
+          [alt]="nombreArchivo"
+          [style.transform]="'scale(' + zoom + ')'">
+
+      </div>
+
+      <div
+        class="documento-pdf"
+        *ngIf="!cargando && !error && urlPdf && esPdf">
+
+        <iframe
+          [src]="urlPdf"
+          title="Visualización del documento PDF"
+          [style.transform]="'scale(' + zoom + ')'">
+        </iframe>
+
+      </div>
+
+      <div
+        class="estado"
+        *ngIf="!cargando && !error && urlDescarga && !esImagen && !esPdf">
+
+        Este formato no permite previsualización.
+        Puedes descargar el documento para abrirlo.
+
+      </div>
+
+    </main>
+
+  </section>
+
+</div>

@@ -15,6 +15,15 @@ import { LoginInvertidoComponent } from './login-invertido/login-invertido.compo
 import { LoginEleganteComponent } from './login-elegante/login-elegante.component';
 
 // =====================================================
+// GUARDS DE IDENTIDAD Y PERMISOS
+// =====================================================
+
+import {
+  identidadGuard,
+  permisoGuard
+} from './core/guards/auth.guard';
+
+// =====================================================
 // ADMINISTRACIÓN
 // =====================================================
 
@@ -44,7 +53,7 @@ import { CategoriaFormularioComponent } from './features/categorias/pages/catego
 import { CategoriaAdministracionComponent } from './features/categorias/pages/categoria-administracion/categoria-administracion.component';
 
 // =====================================================
-// COMPLETITUD DOCUMENTAL (F-09)
+// COMPLETITUD DOCUMENTAL
 // =====================================================
 
 import { CompletitudListaComponent } from './features/completitud/pages/completitud-lista/completitud-lista.component';
@@ -56,7 +65,7 @@ import { CompletitudListaComponent } from './features/completitud/pages/completi
 import { TrazabilidadListaComponent } from './features/trazabilidad/pages/trazabilidad-lista/trazabilidad-lista.component';
 
 // =====================================================
-// NOTIFICACIONES (F-12)
+// NOTIFICACIONES
 // =====================================================
 
 import { NotificacionesListaComponent } from './features/notificaciones/pages/notificaciones-lista/notificaciones-lista.component';
@@ -75,90 +84,183 @@ export const routes: Routes = [
 
   // -------------------------------------------------
   // 1. AUTENTICACIÓN
+  // Estas rutas no requieren identidad ni permisos.
   // -------------------------------------------------
 
-  { path: 'login-invertido', component: LoginInvertidoComponent },
-  { path: 'login-elegante', component: LoginEleganteComponent },
+  {
+    path: 'login-invertido',
+    component: LoginInvertidoComponent
+  },
+  {
+    path: 'login-elegante',
+    component: LoginEleganteComponent
+  },
 
   // -------------------------------------------------
   // 2. ENTRADA PRINCIPAL
   // -------------------------------------------------
 
-  { path: '', redirectTo: 'login-elegante', pathMatch: 'full' },
+  {
+    path: '',
+    redirectTo: 'login-elegante',
+    pathMatch: 'full'
+  },
 
   // -------------------------------------------------
   // 3. APLICACIÓN PRINCIPAL
-  // Todas estas pantallas utilizan el layout general.
+  // identidadGuard valida el contexto del usuario.
+  // Cada ruta protegida valida además su permiso.
   // -------------------------------------------------
 
   {
     path: '',
     component: MainLayoutComponent,
+    canActivate: [identidadGuard],
 
     children: [
 
-      // Dashboard
-      { path: 'dashboard', component: DashboardComponent },
+      // -------------------------------------------------
+      // DASHBOARD
+      // -------------------------------------------------
+
+      {
+        path: 'dashboard',
+        component: DashboardComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-13-VER-PANEL'
+        }
+      },
 
       // -------------------------------------------------
       // GESTIÓN DE LEGAJOS (F-01 y F-02)
       // -------------------------------------------------
 
-      { path: 'legajos', component: LegajosListaComponent },
-      { path: 'legajos/nuevo', component: LegajoFormularioComponent },
+      {
+        path: 'legajos',
+        component: LegajosListaComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-01-CONSULTAR'
+        }
+      },
+
+      {
+        path: 'legajos/nuevo',
+        component: LegajoFormularioComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-01-CREAR'
+        }
+      },
 
       {
         path: 'legajos/:id/editar',
-        component: LegajoEdicionComponent
+        component: LegajoEdicionComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-01-EDITAR'
+        }
       },
 
       {
         path: 'legajos/:id',
-        component: LegajoDetalleComponent
+        component: LegajoDetalleComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-01-CONSULTAR'
+        }
       },
 
       // -------------------------------------------------
-      // GESTIÓN DE CATEGORÍAS (F-03)
+      // GESTIÓN DE CATEGORÍAS (F-03 y F-07)
       // -------------------------------------------------
 
-      { path: 'categorias/nueva', component: CategoriaFormularioComponent },
+      {
+        path: 'categorias/nueva',
+        component: CategoriaFormularioComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-03-CREAR-CAT'
+        }
+      },
 
       {
         path: 'categorias/:id',
-        component: CategoriaAdministracionComponent
+        component: CategoriaAdministracionComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-07-CONFIG-FORM'
+        }
       },
 
-      { path: 'categorias', component: CategoriasListaComponent },
+      // No existe un permiso independiente para consultar categorías.
+      {
+        path: 'categorias',
+        component: CategoriasListaComponent
+      },
 
       // -------------------------------------------------
       // GESTIÓN DOCUMENTAL (F-04, F-05, F-06 y F-11)
       // -------------------------------------------------
 
-      { path: 'documentos', component: DocumentosListaComponent },
+      {
+        path: 'documentos',
+        component: DocumentosListaComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-11-BUSCAR-DOC'
+        }
+      },
 
       // -------------------------------------------------
       // COMPLETITUD DOCUMENTAL (F-09)
       // -------------------------------------------------
 
-      { path: 'completitud', component: CompletitudListaComponent },
+      {
+        path: 'completitud',
+        component: CompletitudListaComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-09-VER-COMPLETITUD'
+        }
+      },
 
       // -------------------------------------------------
       // TRAZABILIDAD E HISTORIAL (F-08)
       // -------------------------------------------------
 
-      { path: 'auditoria', component: TrazabilidadListaComponent },
+      {
+        path: 'auditoria',
+        component: TrazabilidadListaComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-08-CONSULTAR-HIST'
+        }
+      },
 
       // -------------------------------------------------
       // NOTIFICACIONES (F-12)
       // -------------------------------------------------
 
-      { path: 'notificaciones', component: NotificacionesListaComponent },
+      {
+        path: 'notificaciones',
+        component: NotificacionesListaComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-12-VER-NOTIF'
+        }
+      },
 
       // -------------------------------------------------
       // CONFIGURACIÓN
+      // Sin permiso funcional asignado por ahora.
       // -------------------------------------------------
 
-      { path: 'configuracion', component: ConfiguracionComponent }
+      {
+        path: 'configuracion',
+        component: ConfiguracionComponent
+      }
 
     ]
   },
@@ -167,6 +269,9 @@ export const routes: Routes = [
   // 4. RUTA DE RESPALDO
   // -------------------------------------------------
 
-  { path: '**', redirectTo: 'login-elegante' }
+  {
+    path: '**',
+    redirectTo: 'login-elegante'
+  }
 
 ];

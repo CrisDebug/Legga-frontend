@@ -1,6 +1,6 @@
 
 import { Injectable, inject } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable, shareReplay, map } from 'rxjs';
 
 import { ApiClientService } from '../http/api-client.service';
 
@@ -69,7 +69,7 @@ export class IdentidadService {
   }
 
   // ===================================================
-  // COMPROBAR PERMISOS FUNCIONALES
+  // COMPROBAR PERMISOS SOBRE UN CONTEXTO CARGADO
   // ===================================================
 
   tienePermiso(
@@ -77,10 +77,34 @@ export class IdentidadService {
     codigo: string
   ): boolean {
 
+    if (
+      !contexto ||
+      contexto.activo !== true ||
+      !Array.isArray(contexto.permisos) ||
+      !codigo ||
+      !codigo.trim()
+    ) {
+      return false;
+    }
+
+    const codigoLimpio = codigo.trim();
+
     return contexto.permisos.some(
       permiso =>
-        permiso.codigo === codigo &&
-        permiso.permitido
+        permiso &&
+        permiso.codigo === codigoLimpio &&
+        permiso.permitido === true
+    );
+  }
+
+  // ===================================================
+  // CONSULTAR DIRECTAMENTE SI EL USUARIO TIENE UN PERMISO
+  // ===================================================
+
+  tienePermisoCodigo(codigo: string): Observable<boolean> {
+
+    return this.consultarContexto().pipe(
+      map(contexto => this.tienePermiso(contexto, codigo))
     );
   }
 }

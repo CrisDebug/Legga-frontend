@@ -138,4 +138,16 @@ export class LegajosDataFacade {
   ): Observable<LegajoApiDTO> {
     return this.legajosApi.actualizar(id, request);
   }
+  /**
+   * Archiva un legajo mediante el servicio API.
+   */
+  archivar(id: string): Observable<void> {
+    return this.legajosApi.archivar(id);
+  }
+  /**
+   * Reactiva un legajo mediante el servicio API.
+   */
+  reactivar(id: string): Observable<void> {
+    return this.legajosApi.reactivar(id);
+  }
 }
