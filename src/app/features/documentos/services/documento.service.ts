@@ -32,7 +32,15 @@ export class DocumentoService {
       `/api/v1/documentos/legajo/${legajoId}`
     );
   }
-
+  /**
+   * Lista todos los documentos registrados en LEGGA.
+   * Incluye documentos asociados y desvinculados.
+   */
+  listarTodos(): Observable<DocumentoApiDTO[]> {
+    return this.api.get<DocumentoApiDTO[]>(
+      '/api/v1/documentos'
+    );
+  }
   /**
    * Consulta un documento por su identificador.
    */
@@ -75,6 +83,33 @@ export class DocumentoService {
 
     return this.api.get<EnlaceDescargaDocumento>(
       `/api/v1/documentos/${documentoId}/descarga`
+    );
+  }
+  //actualizar nombre documento
+    /**
+   * Actualiza el nombre visible sin modificar el archivo original.
+   */
+  actualizarNombreVisible(
+    documentoId: string,
+    nombreVisible: string
+  ): Observable<DocumentoApiDTO> {
+
+    return this.api.patch<DocumentoApiDTO, { nombreVisible: string }>(
+      `/api/v1/documentos/${documentoId}/nombre`,
+      { nombreVisible }
+    );
+  }
+
+  /**
+   * Desvincula un documento del legajo sin eliminar el archivo.
+   */
+  desvincularDocumento(
+    documentoId: string
+  ): Observable<DocumentoApiDTO> {
+
+    return this.api.patch<DocumentoApiDTO, null>(
+      `/api/v1/documentos/${documentoId}/desvincular`,
+      null
     );
   }
 }

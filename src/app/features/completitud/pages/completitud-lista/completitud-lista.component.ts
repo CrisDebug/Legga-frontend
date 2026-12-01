@@ -7,6 +7,12 @@ import {
   CompletitudLegajoVM
 } from '../../facade/completitud-data.facade';
 
+
+//iconografia
+import {
+  LucideAngularModule,
+  Folder
+} from 'lucide-angular';
 /**
  * Pantalla de consulta de completitud documental F-09.
  *
@@ -16,7 +22,7 @@ import {
 @Component({
   selector: 'app-completitud-lista',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, LucideAngularModule],
   templateUrl: './completitud-lista.component.html',
   styleUrl: './completitud-lista.component.css'
 })
@@ -51,11 +57,28 @@ export class CompletitudListaComponent implements OnInit {
   totalPaginas = 0;
   totalRegistros = 0;
 
+
+  // ==================================================
+// ICONOGRAFÍA
+// ==================================================
+
+readonly iconos = {
+  Folder
+};
   ngOnInit(): void {
-    this.categorias = this.completitudFacade.obtenerCategorias();
-    this.cargarResumenGeneral();
-    this.cargarResultados();
-  }
+  this.completitudFacade.obtenerCategorias().subscribe({
+    next: (categorias) => {
+      this.categorias = categorias;
+    },
+    error: (error) => {
+      console.error('Error al cargar categorías:', error);
+      this.categorias = [];
+    }
+  });
+
+  this.cargarResumenGeneral();
+  this.cargarResultados();
+}
 
   /**
    * Calcula los indicadores generales usando todos los legajos.

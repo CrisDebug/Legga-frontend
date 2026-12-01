@@ -74,7 +74,17 @@
   color: #AE6043;
   background: #F8EFE6;
 }
+.icono-total lucide-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
+.icono-total lucide-icon svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.8;
+}
 .icono-completo {
   color: #47745B;
   background: #E8F2E9;

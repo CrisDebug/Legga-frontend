@@ -2783,7 +2783,41 @@
   text-overflow: ellipsis;
 
 }
+/* Acciones de documentos: editar nombre y desvincular */
 
+.acciones-documento-tabla {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.btn-accion-documento {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid #AE6043;
+  border-radius: 6px;
+  background: #FFFAF5;
+  color: #AE6043;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.btn-accion-documento:hover {
+  background: #F8EFE6;
+}
+
+.btn-desvincular-documento {
+  border-color: #C65A4A;
+  color: #A33D2D;
+}
+
+.btn-desvincular-documento:hover {
+  background: #FBE9E5;
+}
 
 
 .icono-archivo {
@@ -3039,5 +3073,15 @@
     min-width: 570px;
 
   }
-
+.etiqueta-documentos-completados {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background-color: #e4f2e7;
+  color: #287746;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 8px 0;
+}
 }

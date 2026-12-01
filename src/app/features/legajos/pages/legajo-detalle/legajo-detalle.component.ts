@@ -163,37 +163,66 @@ export class LegajoDetalleComponent implements OnInit {
     });
   }
 
-  /**
-   * Archiva el legajo actual y actualiza su información.
-   */
-  archivarLegajo(): void {
-    if (!this.legajo || this.legajo.estado === 'ARCHIVADO') {
-      return;
-    }
 
-    const confirmar = window.confirm(
-      '¿Estás seguro de que deseas archivar este legajo?'
-    );
-
-    if (!confirmar) {
-      return;
-    }
-
-    this.legajosFacade.archivar(this.legajo.id).subscribe({
-      next: () => {
-        const id = this.legajo!.id;
-
-        this.legajosFacade.obtenerPorId(id).subscribe({
-          next: (legajo) => this.legajo = legajo,
-          error: () => this.error =
-            'El legajo fue archivado, pero no se pudo actualizar su información.'
-        });
-      },
-      error: () => {
-        this.error = 'No fue posible archivar el legajo.';
-      }
-    });
+/**
+ * Archiva el legajo si cumple los requisitos documentales obligatorios.
+ */
+archivarLegajo(): void {
+  if (!this.legajo || this.legajo.estado === 'ARCHIVADO') {
+    return;
   }
+
+  // Evitar archivar mientras se están cargando los requisitos.
+  if (this.cargandoRequisitos) {
+    this.error = 'Espera mientras se cargan los requisitos documentales.';
+    return;
+  }
+
+  // No permitir archivar si no fue posible verificar los requisitos.
+  if (this.errorRequisitos) {
+    this.error = 'No se pudieron verificar los requisitos documentales. Inténtalo nuevamente.';
+    return;
+  }
+
+  // Bloquear el archivo si existen requisitos obligatorios pendientes.
+  if (
+    this.tieneRequisitosObligatorios &&
+    this.porcentajeCumplimiento < 100
+  ) {
+    this.error =
+      `No puedes archivar este legajo. ` +
+      `Tiene ${this.requisitosCumplidos} de ` +
+      `${this.totalRequisitosObligatorios} requisitos obligatorios cumplidos.`;
+
+    return;
+  }
+
+  this.error = '';
+
+  const confirmar = window.confirm(
+    '¿Estás seguro de que deseas archivar este legajo?'
+  );
+
+  if (!confirmar) {
+    return;
+  }
+
+  this.legajosFacade.archivar(this.legajo.id).subscribe({
+    next: () => {
+      const id = this.legajo!.id;
+
+      this.legajosFacade.obtenerPorId(id).subscribe({
+        next: (legajo) => this.legajo = legajo,
+        error: () => this.error =
+          'El legajo fue archivado, pero no se pudo actualizar su información.'
+      });
+    },
+    error: () => {
+      this.error = 'No fue posible archivar el legajo.';
+    }
+  });
+}
+
 
   /**
    * Reactiva el legajo actual y actualiza su información.
@@ -273,7 +302,7 @@ get porcentajeCumplimiento(): number {
   );
 
   if (requisitosObligatorios.length === 0) {
-    return 100;
+    return 0;
   }
 
   const cumplidos = requisitosObligatorios.filter(
@@ -304,6 +333,12 @@ get totalRequisitosObligatorios(): number {
   return this.requisitos.filter(
     requisito => requisito.activo && requisito.obligatorio
   ).length;
+}
+/**
+ * Indica si existen requisitos obligatorios activos.
+ */
+get tieneRequisitosObligatorios(): boolean {
+  return this.totalRequisitosObligatorios > 0;
 }
 cargarDocumentoDesdeInput(event: Event, requisitoId: string): void {
   const input = event.target as HTMLInputElement;
@@ -397,6 +432,88 @@ formatearTamano(bytes: number): string {
 
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
+//editar nombre visible
+
+
+editarNombreVisible(documento: DocumentoApiDTO): void {
+  const nombreActual =
+    documento.nombreVisible || documento.nombreOriginal;
+
+  const nuevoNombre = window.prompt(
+    'Ingresa el nuevo nombre visible del documento:',
+    nombreActual
+  );
+
+  if (nuevoNombre === null) {
+    return;
+  }
+
+  if (!nuevoNombre.trim()) {
+    this.errorDocumentos = 'El nombre visible no puede estar vacío.';
+    return;
+  }
+
+  const nombreActualizado = nuevoNombre.trim();
+
+  this.documentosApi.actualizarNombreVisible(
+    documento.id,
+    nombreActualizado
+  ).subscribe({
+    next: () => {
+      this.mensajeExitoDocumento =
+        'Nombre del documento actualizado correctamente.';
+
+      this.errorDocumentos = '';
+
+      // Actualizar el documento seleccionado en la vista previa.
+      if (this.documentoSeleccionado?.id === documento.id) {
+        this.documentoSeleccionado = {
+          ...this.documentoSeleccionado,
+          nombreVisible: nombreActualizado
+        };
+      }
+
+      // Actualizar la lista de documentos.
+      this.cargarDocumentos(this.legajo!.id);
+    },
+    error: () => {
+      this.errorDocumentos =
+        'No fue posible actualizar el nombre del documento.';
+    }
+  });
+}
+
+  //devincular documento
+  desvincularDocumento(documento: DocumentoApiDTO): void {
+    const confirmar = window.confirm(
+      '¿Estás seguro de que deseas desvincular este documento?\n\n' +
+      'Dejará de aparecer en este legajo, pero el archivo original ' +
+      'se conservará en LEGGA.'
+    );
+
+    if (!confirmar) {
+      return;
+    }
+
+    this.documentosApi.desvincularDocumento(documento.id).subscribe({
+      next: () => {
+        this.mensajeExitoDocumento =
+          'Documento desvinculado correctamente. El archivo se conserva.';
+
+        this.errorDocumentos = '';
+
+        if (this.documentoSeleccionado?.id === documento.id) {
+          this.documentoSeleccionado = null;
+        }
+
+        this.cargarDocumentos(this.legajo!.id);
+      },
+      error: () => {
+        this.errorDocumentos =
+          'No fue posible desvincular el documento.';
+      }
+    });
+  }
 
 //visualizador
 cerrarVisor(): void {

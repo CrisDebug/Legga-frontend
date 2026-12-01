@@ -11,12 +11,13 @@ import {
   House,
   Folder,
   Files,
-  Tags,
+  FolderTree,
   ClipboardCheck,
   History,
   Bell,
   Settings,
-  LogOut
+  LogOut,
+  Layers
 } from 'lucide-angular';
 
 import {
@@ -75,7 +76,7 @@ export class MainLayoutComponent implements OnInit {
     House,
     Folder,
     Files,
-    Tags,
+    Layers,
     ClipboardCheck,
     History,
     Bell,
@@ -113,11 +114,11 @@ export class MainLayoutComponent implements OnInit {
     {
       etiqueta: 'Categorías',
       ruta: '/categorias',
-      icono: 'Tags'
+      icono: 'Layers'
     },
 
     {
-      etiqueta: 'Completitud documental',
+      etiqueta: 'Completitud',
       ruta: '/completitud',
       icono: 'ClipboardCheck',
       permiso: 'F-09-VER-COMPLETITUD'

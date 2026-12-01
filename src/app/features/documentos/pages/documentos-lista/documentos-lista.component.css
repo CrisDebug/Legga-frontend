@@ -344,24 +344,32 @@
 .documento-acciones {
   display: flex;
   align-items: center;
-  gap: 9px;
+  justify-content: flex-end;
+  gap: 8px;
   padding: 12px 17px;
   background: #FFFAF5;
   border-top: 1px solid #F2E9E2;
 }
 
 .documento-acciones button {
-  min-height: 37px;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 38px;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 9px;
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 800;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.boton-ver {
-  flex: 1;
+/* Botón de visualización */
+
+.documento-acciones .boton-ver {
   color: #FFFFFF;
   background: #AE6043;
   border: 1px solid #AE6043;
@@ -369,7 +377,10 @@
 
 .boton-ver:hover {
   background: #965038;
+  transform: translateY(-1px);
 }
+
+/* Botón de descarga */
 
 .boton-descargar {
   width: 39px;
@@ -381,6 +392,41 @@
 
 .boton-descargar:hover {
   background: #EEDDCF;
+}
+
+/* Acciones de carpeta y vinculación */
+
+.boton-carpeta,
+.boton-vincular {
+  border-radius: 9px;
+}
+
+.boton-carpeta {
+  color: #AE6043;
+  background: #F8EFE6;
+  border: 1px solid #E8D2C2;
+}
+
+.boton-carpeta:hover {
+  background: #EEDDCF;
+  transform: translateY(-1px);
+}
+
+.boton-vincular {
+  color: #9B918A;
+  background: #F1EEEB;
+  border: 1px solid #DED8D2;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Iconos Lucide */
+
+.documento-acciones lucide-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 /* PAGINACIÓN */
@@ -582,5 +628,60 @@
 
   .paginacion button {
     padding: 0 10px;
+  }
+}
+
+/* ==========================================
+   DRAWER DE VISUALIZACIÓN DOCUMENTAL
+========================================== */
+
+.documento-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 1000;
+
+  display: block;
+  width: min(600px, 92vw);
+  height: 100vh;
+  height: 100dvh;
+
+  background: #FFFAF5;
+  border-left: 1px solid #F0E2D7;
+  box-shadow: -8px 0 30px rgba(73, 53, 45, 0.16);
+
+  overflow: hidden;
+
+  animation: entrada-drawer 0.25s ease-out;
+}
+
+/* El componente visor ocupa todo el Drawer */
+
+.documento-drawer app-visor-documental {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Animación de entrada */
+
+@keyframes entrada-drawer {
+  from {
+    opacity: 0;
+    transform: translateX(35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Adaptación móvil */
+
+@media (max-width: 600px) {
+  .documento-drawer {
+    width: 100%;
+    border-left: none;
   }
 }

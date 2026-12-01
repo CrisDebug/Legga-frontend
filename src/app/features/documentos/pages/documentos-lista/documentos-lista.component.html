@@ -10,9 +10,8 @@
     </div>
   </header>
 
-  <!-- Herramientas de búsqueda y filtros -->
+  <!-- Búsqueda y filtros -->
   <section class="panel-filtros">
-
     <div class="buscador">
       <span class="buscador-icono">⌕</span>
       <input
@@ -25,7 +24,6 @@
     </div>
 
     <div class="filtros-selectores">
-
       <select
         [value]="categoriaSeleccionada"
         (change)="alCambiarCategoria($event)"
@@ -48,7 +46,6 @@
         <option value="ASOCIADO">Asociados</option>
         <option value="DESVINCULADO">Desvinculados</option>
       </select>
-
     </div>
   </section>
 
@@ -82,16 +79,13 @@
 
   <!-- Tarjetas -->
   @if (!cargando && !error && documentos.length > 0) {
-
     <section class="documentos-grid">
 
       @for (documento of documentos; track documento.id) {
-
         <article class="documento-card">
 
-          <!-- Miniatura del archivo -->
+          <!-- Miniatura -->
           <div class="documento-miniatura">
-
             <div class="miniatura-hoja">
               <span class="miniatura-tipo">
                 {{ obtenerTipoDocumento(documento.tipoMime) }}
@@ -116,12 +110,10 @@
             >
               {{ estaAsociado(documento) ? 'Asociado' : 'Desvinculado' }}
             </span>
-
           </div>
 
           <!-- Información -->
           <div class="documento-informacion">
-
             <div class="documento-titulo">
               <div>
                 <h2 [title]="documento.nombreVisible">
@@ -159,39 +151,79 @@
                 {{ formatearTamano(documento.tamanoBytes) }}
               </span>
             </div>
-
           </div>
 
           <!-- Acciones -->
-          <footer class="documento-acciones">
 
-            <button
-              type="button"
-              class="boton-ver"
-              (click)="visualizarDocumento(documento)"
-            >
-              Ver documento
-            </button>
+<footer class="documento-acciones">
 
-            <button
-              type="button"
-              class="boton-descargar"
-              aria-label="Descargar documento"
-              title="Descargar documento"
-              (click)="descargarDocumento(documento)"
-            >
-              ↓
-            </button>
+  <!-- =====================================
+       VER DOCUMENTO
+  ====================================== -->
+  <button
+    type="button"
+    class="boton-ver"
+    (click)="visualizarDocumento(documento)"
+    aria-label="Ver documento"
+    title="Ver documento"
+  >
+    <lucide-icon
+      [img]="iconos.Eye"
+      [size]="19"
+      [strokeWidth]="2"
+    ></lucide-icon>
+  </button>
 
-          </footer>
+  <!-- =====================================
+       ABRIR LEGAJO: SOLO ASOCIADOS
+  ====================================== -->
+  @if (documento.estado === 'ASOCIADO') {
+
+    <button
+      type="button"
+      class="boton-carpeta"
+      (click)="irALegajo(documento.legajoId)"
+      aria-label="Abrir legajo"
+      title="Abrir legajo"
+    >
+      <lucide-icon
+        [img]="iconos.Folder"
+        [size]="19"
+        [strokeWidth]="2"
+      ></lucide-icon>
+    </button>
+
+  }
+
+  <!-- =====================================
+       VINCULAR: SOLO DESVINCULADOS
+  ====================================== -->
+  @if (documento.estado === 'DESVINCULADO') {
+
+    <button
+      type="button"
+      class="boton-vincular"
+      disabled
+      aria-label="Vincular documento (no disponible)"
+      title="Vincular documento (no disponible)"
+    >
+      <lucide-icon
+        [img]="iconos.Link"
+        [size]="19"
+        [strokeWidth]="2"
+      ></lucide-icon>
+    </button>
+
+  }
+
+</footer>
 
         </article>
-
       }
 
     </section>
 
-    <!-- Paginación -->
+    <!-- PAGINACIÓN: CONSERVADA -->
     @if (totalPaginas > 1) {
       <nav class="paginacion" aria-label="Paginación de documentos">
 
@@ -217,7 +249,6 @@
 
       </nav>
     }
-
   }
 
   <!-- Sin resultados -->
@@ -230,6 +261,37 @@
         de búsqueda seleccionados.
       </p>
     </div>
+  }
+
+  <!-- DRAWER DEL VISOR DOCUMENTAL -->
+  @if (drawerAbierto && documentoSeleccionado) {
+    <aside
+    class="documento-drawer"
+    style="
+      position: fixed !important;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 9999;
+      width: min(600px, 92vw);
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      background: #FFFAF5;
+      border-left: 1px solid #F0E2D7;
+      box-shadow: -8px 0 30px rgba(73, 53, 45, 0.16);
+      overflow: hidden;
+      animation: entrada-drawer 0.28s ease-out;
+    "
+  >
+      <app-visor-documental
+        [documentoId]="documentoSeleccionado.id"
+        [nombreArchivo]="documentoSeleccionado.nombreVisible"
+        [tipoMime]="documentoSeleccionado.tipoMime"
+        (cerrado)="cerrarVisor()"
+      >
+      </app-visor-documental>
+    </aside>
   }
 
 </section>

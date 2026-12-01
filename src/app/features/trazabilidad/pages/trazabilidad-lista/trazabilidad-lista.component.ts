@@ -85,8 +85,16 @@ export class TrazabilidadListaComponent implements OnInit {
 
   // 8. Carga de acciones
   cargarAcciones(): void {
-    this.accionesDisponibles = this.trazabilidadFacade.obtenerAcciones();
-  }
+  this.trazabilidadFacade.obtenerAcciones().subscribe({
+    next: (acciones) => {
+      this.accionesDisponibles = acciones;
+    },
+    error: (error) => {
+      console.error('Error al cargar las acciones:', error);
+      this.accionesDisponibles = [];
+    }
+  });
+}
 
   // 9. Consulta de eventos
   cargarEventos(): void {

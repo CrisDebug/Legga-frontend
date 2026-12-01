@@ -1,6 +1,7 @@
 
-import { Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { Observable, forkJoin, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 
 import {
   DocumentoApiDTO,
@@ -11,9 +12,9 @@ import { PageApiDTO } from '../../../core/models/page-api.model';
 import { LegajoApiDTO } from '../../../core/models/legajo-api.model';
 import { CategoriaApiDTO } from '../../../core/models/categoria-api.model';
 
-import { DOCUMENTOS_MOCK } from '../data/documentos.mock';
-import { LEGAJOS_MOCK } from '../../legajos/data/legajos.mock';
-import { CATEGORIAS_MOCK } from '../../categorias/data/categorias.mock';
+import { DocumentoService } from '../services/documento.service';
+import { LegajosApiService } from '../../legajos/services/legajos-api.service';
+import { CategoriasApiService } from '../../categorias/services/categorias-api.service';
 
 /**
  * Filtros disponibles para la biblioteca documental.
@@ -28,11 +29,7 @@ export interface DocumentosFiltro {
 }
 
 /**
- * Documento enriquecido exclusivamente para presentación.
- *
- * Estos datos se calculan mediante relaciones con los mocks
- * centrales. No forman parte del contrato DocumentoApiDTO
- * ni deben enviarse al BFF como campos del documento.
+ * Modelo de presentación de la biblioteca documental.
  */
 export interface DocumentoBibliotecaVM extends DocumentoApiDTO {
   legajoTitulo: string;
@@ -40,42 +37,36 @@ export interface DocumentoBibliotecaVM extends DocumentoApiDTO {
   categoriaNombre: string;
 }
 
-/**
- * Fachada temporal de documentos.
- *
- * Centraliza el acceso a los mocks y prepara los datos
- * para su futura conexión con el BFF.
- */
 @Injectable({
   providedIn: 'root'
 })
 export class DocumentosDataFacade {
 
+  private readonly documentoService = inject(DocumentoService);
+  private readonly legajosService = inject(LegajosApiService);
+  private readonly categoriasService = inject(CategoriasApiService);
+
   /**
-   * Devuelve documentos enriquecidos con información
-   * de su legajo y categoría.
+   * Obtiene todos los documentos desde el BFF
+   * y los enriquece con información real de sus legajos.
    */
   obtenerTodos(): Observable<DocumentoBibliotecaVM[]> {
-    const documentos = DOCUMENTOS_MOCK.map(documento =>
-      this.enriquecerDocumento(documento)
+    return this.documentoService.listarTodos().pipe(
+      switchMap(documentos => this.enriquecerDocumentos(documentos))
     );
-
-    return of(documentos);
   }
 
   /**
-   * Obtiene un documento por su identificador.
+   * Obtiene un documento real por identificador.
    */
   obtenerPorId(id: string): Observable<DocumentoBibliotecaVM> {
-    const documento = DOCUMENTOS_MOCK.find(item => item.id === id);
-
-    if (!documento) {
-      return throwError(
-        () => new Error('No se encontró el documento solicitado.')
-      );
-    }
-
-    return of(this.enriquecerDocumento(documento));
+    return this.documentoService.obtenerPorId(id).pipe(
+      switchMap(documento =>
+        this.enriquecerDocumentos([documento]).pipe(
+          map(documentos => documentos[0])
+        )
+      )
+    );
   }
 
   /**
@@ -93,101 +84,134 @@ export class DocumentosDataFacade {
     const legajoId = filtros.legajoId ?? '';
     const categoriaId = filtros.categoriaId ?? '';
 
-    let resultado = DOCUMENTOS_MOCK
-      .map(documento => this.enriquecerDocumento(documento))
-      .filter(documento => {
+    return this.obtenerTodos().pipe(
+      map(documentos => {
 
-        const coincideBusqueda =
-          !busqueda ||
-          documento.nombreVisible.toLowerCase().includes(busqueda) ||
-          documento.nombreOriginal.toLowerCase().includes(busqueda) ||
-          documento.legajoTitulo.toLowerCase().includes(busqueda);
+        let resultado = documentos.filter(documento => {
 
-        const coincideEstado =
-          !estado || documento.estado === estado;
+          const coincideBusqueda =
+            !busqueda ||
+            documento.nombreVisible.toLowerCase().includes(busqueda) ||
+            documento.nombreOriginal.toLowerCase().includes(busqueda) ||
+            documento.legajoTitulo.toLowerCase().includes(busqueda);
 
-        const coincideLegajo =
-          !legajoId || documento.legajoId === legajoId;
+          const coincideEstado =
+            !estado || documento.estado === estado;
 
-        const coincideCategoria =
-          !categoriaId || documento.categoriaId === categoriaId;
+          const coincideLegajo =
+            !legajoId || documento.legajoId === legajoId;
 
-        return (
-          coincideBusqueda &&
-          coincideEstado &&
-          coincideLegajo &&
-          coincideCategoria
+          const coincideCategoria =
+            !categoriaId || documento.categoriaId === categoriaId;
+
+          return (
+            coincideBusqueda &&
+            coincideEstado &&
+            coincideLegajo &&
+            coincideCategoria
+          );
+        });
+
+        const totalElements = resultado.length;
+        const totalPages = Math.ceil(totalElements / size);
+
+        resultado = resultado.slice(
+          page * size,
+          (page + 1) * size
         );
-      });
 
-    const totalElements = resultado.length;
-    const totalPages = Math.ceil(totalElements / size);
-
-    resultado = resultado.slice(
-      page * size,
-      (page + 1) * size
+        return {
+          content: resultado,
+          page,
+          size,
+          totalElements,
+          totalPages,
+          first: page === 0,
+          last: totalPages === 0 || page >= totalPages - 1
+        };
+      })
     );
-
-    const respuesta: PageApiDTO<DocumentoBibliotecaVM> = {
-      content: resultado,
-      page,
-      size,
-      totalElements,
-      totalPages,
-      first: page === 0,
-      last: totalPages === 0 || page >= totalPages - 1
-    };
-
-    return of(respuesta);
   }
 
   /**
-   * Devuelve las categorías activas para el filtro.
+   * Obtiene las categorías activas desde el BFF.
    */
-  obtenerCategorias(): CategoriaApiDTO[] {
-    return CATEGORIAS_MOCK.filter(categoria => categoria.activa);
+  obtenerCategorias(): Observable<CategoriaApiDTO[]> {
+    return this.categoriasService.listar({
+      activa: true,
+      page: 0,
+      size: 100
+    }).pipe(
+      map(respuesta => respuesta.content)
+    );
   }
 
   /**
-   * Devuelve los legajos disponibles para filtrar.
+   * Enriquece documentos utilizando información real de legajos.
    */
-  obtenerLegajos(): LegajoApiDTO[] {
-    return LEGAJOS_MOCK;
+  private enriquecerDocumentos(
+    documentos: DocumentoApiDTO[]
+  ): Observable<DocumentoBibliotecaVM[]> {
+
+    const legajoIds = [
+      ...new Set(
+        documentos
+          .map(documento => documento.legajoId)
+          .filter(Boolean)
+      )
+    ];
+
+    if (legajoIds.length === 0) {
+      return of(
+        documentos.map(documento =>
+          this.construirDocumentoVM(documento, null)
+        )
+      );
+    }
+
+    return forkJoin(
+      legajoIds.map(id =>
+        this.legajosService.obtenerPorId(id).pipe(
+          catchError(() => of(null))
+        )
+      )
+    ).pipe(
+      map(legajos => {
+
+        const legajosMap = new Map<string, LegajoApiDTO>();
+
+        legajos.forEach(legajo => {
+          if (legajo) {
+            legajosMap.set(legajo.id, legajo);
+          }
+        });
+
+        return documentos.map(documento => {
+          const legajo = legajosMap.get(documento.legajoId) ?? null;
+
+          return this.construirDocumentoVM(documento, legajo);
+        });
+      })
+    );
   }
 
   /**
-   * Traduce las relaciones de los mocks a un modelo
-   * preparado para mostrar en la biblioteca.
+   * Construye el modelo visual de cada documento.
    */
-  private enriquecerDocumento(
-    documento: DocumentoApiDTO
+  private construirDocumentoVM(
+    documento: DocumentoApiDTO,
+    legajo: LegajoApiDTO | null
   ): DocumentoBibliotecaVM {
 
-    const legajo = LEGAJOS_MOCK.find(
-      item => item.id === documento.legajoId
-    );
-
-    if (!legajo) {
-      throw new Error(
-        `No se encontró el legajo asociado al documento ${documento.id}.`
-      );
-    }
-
-    const categoria = CATEGORIAS_MOCK.find(
-      item => item.id === legajo.categoriaId
-    );
-
-    if (!categoria) {
-      throw new Error(
-        `No se encontró la categoría del legajo ${legajo.id}.`
-      );
-    }
+    const estaDesvinculado = documento.estado === 'DESVINCULADO';
 
     return {
       ...documento,
-      legajoTitulo: legajo.titulo,
-      categoriaId: categoria.id,
-      categoriaNombre: categoria.nombre
+      legajoTitulo: estaDesvinculado
+        ? 'Sin legajo'
+        : legajo?.titulo ?? 'Legajo no disponible',
+      categoriaId: legajo?.categoriaId ?? '',
+      categoriaNombre: legajo?.categoriaNombre ?? 'Sin categoría'
     };
   }
 }

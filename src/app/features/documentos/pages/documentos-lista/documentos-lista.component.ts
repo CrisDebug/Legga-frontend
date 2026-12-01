@@ -9,20 +9,26 @@ import {
 import { DocumentoEstado } from '../../../../core/models/documento-api.model';
 import { CategoriaApiDTO } from '../../../../core/models/categoria-api.model';
 
-/**
- * Componente principal de la biblioteca documental LEGGA.
- *
- * Responsabilidades:
- * - Consultar documentos.
- * - Buscar por nombre o legajo.
- * - Filtrar por categorÃ­a y estado.
- * - Gestionar paginaciÃ³n.
- * - Preparar acciones de visualizaciÃ³n y descarga.
- */
+// Visor documental
+import { VisorDocumentalComponent } from '../../../../shared/components/visor-documental/visor-documental.component';
+
+import { Router } from '@angular/router';
+
+// Iconografía
+import {
+  LucideAngularModule,
+  Eye,
+  Folder,
+  Link
+} from 'lucide-angular';
+
 @Component({
   selector: 'app-documentos-lista',
   standalone: true,
-  imports: [],
+  imports: [
+    VisorDocumentalComponent,
+    LucideAngularModule
+  ],
   templateUrl: './documentos-lista.component.html',
   styleUrl: './documentos-lista.component.css'
 })
@@ -30,13 +36,13 @@ export class DocumentosListaComponent implements OnInit {
 
   private readonly documentosFacade = inject(DocumentosDataFacade);
 
-  // Documentos mostrados en la pÃ¡gina actual.
+  // Documentos mostrados en la página actual.
   documentos: DocumentoBibliotecaVM[] = [];
 
-  // CategorÃ­as disponibles para filtrar.
+  // Categorías disponibles para filtrar.
   categorias: CategoriaApiDTO[] = [];
 
-  // BÃºsqueda y filtros.
+  // Búsqueda y filtros.
   busqueda = '';
   categoriaSeleccionada = '';
   estadoSeleccionado: DocumentoEstado | '' = '';
@@ -45,14 +51,42 @@ export class DocumentosListaComponent implements OnInit {
   cargando = false;
   error: string | null = null;
 
-  // PaginaciÃ³n.
+  // Paginación.
   paginaActual = 0;
   tamanioPagina = 9;
   totalPaginas = 0;
   totalRegistros = 0;
 
+  // Documento seleccionado para visualizar.
+  documentoSeleccionado: DocumentoBibliotecaVM | null = null;
+
+  // Estado del Drawer documental.
+  drawerAbierto = false;
+
+  // Ruta.
+  private readonly router = inject(Router);
+
+  // ==================================================
+  // ICONOGRAFÍA DE LAS TARJETAS DOCUMENTALES
+  // ==================================================
+  readonly iconos = {
+    Eye,
+    Folder,
+    Link
+  };
+
   ngOnInit(): void {
-    this.categorias = this.documentosFacade.obtenerCategorias();
+
+    this.documentosFacade.obtenerCategorias().subscribe({
+      next: categorias => {
+        this.categorias = categorias;
+      },
+      error: () => {
+        console.error('No fue posible cargar las categorías.');
+        this.categorias = [];
+      }
+    });
+
     this.cargarDocumentos();
   }
 
@@ -60,6 +94,7 @@ export class DocumentosListaComponent implements OnInit {
    * Consulta documentos aplicando los filtros seleccionados.
    */
   cargarDocumentos(): void {
+
     this.cargando = true;
     this.error = null;
 
@@ -70,24 +105,28 @@ export class DocumentosListaComponent implements OnInit {
       page: this.paginaActual,
       size: this.tamanioPagina
     }).subscribe({
+
       next: respuesta => {
         this.documentos = respuesta.content;
         this.totalPaginas = respuesta.totalPages;
         this.totalRegistros = respuesta.totalElements;
         this.cargando = false;
       },
+
       error: () => {
         this.error = 'No fue posible cargar los documentos.';
         this.documentos = [];
         this.cargando = false;
       }
+
     });
   }
 
   /**
-   * Actualiza la bÃºsqueda de documentos.
+   * Actualiza la búsqueda de documentos.
    */
   alBuscar(event: Event): void {
+
     const input = event.target as HTMLInputElement;
 
     this.busqueda = input.value;
@@ -97,9 +136,10 @@ export class DocumentosListaComponent implements OnInit {
   }
 
   /**
-   * Actualiza el filtro de categorÃ­a.
+   * Actualiza el filtro de categoría.
    */
   alCambiarCategoria(event: Event): void {
+
     const select = event.target as HTMLSelectElement;
 
     this.categoriaSeleccionada = select.value;
@@ -112,6 +152,7 @@ export class DocumentosListaComponent implements OnInit {
    * Actualiza el filtro de estado.
    */
   alCambiarEstado(event: Event): void {
+
     const select = event.target as HTMLSelectElement;
 
     this.estadoSeleccionado = select.value as DocumentoEstado | '';
@@ -121,9 +162,10 @@ export class DocumentosListaComponent implements OnInit {
   }
 
   /**
-   * Avanza a la pÃ¡gina siguiente.
+   * Avanza a la página siguiente.
    */
   paginaSiguiente(): void {
+
     if (this.paginaActual < this.totalPaginas - 1) {
       this.paginaActual++;
       this.cargarDocumentos();
@@ -131,9 +173,10 @@ export class DocumentosListaComponent implements OnInit {
   }
 
   /**
-   * Regresa a la pÃ¡gina anterior.
+   * Regresa a la página anterior.
    */
   paginaAnterior(): void {
+
     if (this.paginaActual > 0) {
       this.paginaActual--;
       this.cargarDocumentos();
@@ -141,9 +184,10 @@ export class DocumentosListaComponent implements OnInit {
   }
 
   /**
-   * Determina el icono segÃºn el tipo MIME.
+   * Determina el icono según el tipo MIME.
    */
   obtenerTipoDocumento(tipoMime: string): string {
+
     if (tipoMime === 'application/pdf') {
       return 'PDF';
     }
@@ -164,9 +208,10 @@ export class DocumentosListaComponent implements OnInit {
   }
 
   /**
-   * Formatea el tamaÃ±o del archivo para mostrarlo en pantalla.
+   * Formatea el tamaño del archivo para mostrarlo en pantalla.
    */
   formatearTamano(bytes: number): string {
+
     if (bytes < 1024) {
       return `${bytes} B`;
     }
@@ -182,6 +227,7 @@ export class DocumentosListaComponent implements OnInit {
    * Formatea la fecha de carga.
    */
   formatearFecha(fecha: string): string {
+
     return new Intl.DateTimeFormat('es-CL', {
       day: '2-digit',
       month: 'short',
@@ -190,24 +236,49 @@ export class DocumentosListaComponent implements OnInit {
   }
 
   /**
-   * Determina si el documento estÃ¡ asociado.
+   * Determina si el documento está asociado.
    */
   estaAsociado(documento: DocumentoBibliotecaVM): boolean {
     return documento.estado === 'ASOCIADO';
   }
 
   /**
-   * Acciones pendientes de conexiÃ³n con los archivos reales
-   * y los endpoints pÃºblicos del BFF.
+   * Abre el visor documental.
    */
   visualizarDocumento(documento: DocumentoBibliotecaVM): void {
-    // Se conectarÃ¡ a la visualizaciÃ³n real en el siguiente paso.
-    console.info('Visualizar documento:', documento.id);
+
+    this.documentoSeleccionado = documento;
+    this.drawerAbierto = true;
   }
 
+  /**
+   * Cierra el visor documental.
+   */
+  cerrarVisor(): void {
+
+    this.drawerAbierto = false;
+    this.documentoSeleccionado = null;
+  }
+
+  /**
+   * Acciones pendientes de conexión con los archivos reales
+   * y los endpoints públicos del BFF.
+   */
   descargarDocumento(documento: DocumentoBibliotecaVM): void {
-    // Se conectarÃ¡ al endpoint de descarga del BFF.
+
+    // Se conectará al endpoint de descarga del BFF.
     console.info('Descargar documento:', documento.id);
   }
-}
 
+  /**
+   * Navega al legajo correspondiente.
+   */
+  irALegajo(legajoId: string): void {
+
+    if (!legajoId) {
+      return;
+    }
+
+    this.router.navigate(['/legajos', legajoId]);
+  }
+}

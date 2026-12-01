@@ -74,21 +74,28 @@
           </a>
         }
 
-        <button
-          type="button"
-          class="btn-archivar"
-          [disabled]="legajo.estado === 'ARCHIVADO'"
-          (click)="archivarLegajo()"
-          title="Archivar legajo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-            aria-hidden="true">
-            <rect x="3" y="4" width="18" height="5" rx="1"></rect>
-            <path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path>
-            <path d="M10 13h4"></path>
-          </svg>
-          Archivar
-        </button>
+
+<button
+  type="button"
+  class="btn-archivar"
+  [disabled]="
+    legajo.estado === 'ARCHIVADO' ||
+    cargandoRequisitos ||
+    !!errorRequisitos ||
+    (tieneRequisitosObligatorios && porcentajeCumplimiento < 100)
+  "
+  (click)="archivarLegajo()"
+  title="Archivar legajo">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true">
+    <rect x="3" y="4" width="18" height="5" rx="1"></rect>
+    <path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path>
+    <path d="M10 13h4"></path>
+  </svg>
+  Archivar
+</button>
+
 
         @if (legajo.estado === 'ARCHIVADO') {
           <button
@@ -263,417 +270,483 @@
             }
           </div>
 
-          <div class="seccion-completitud">
-            <div class="cabecera-completitud">
-              <div>
-                <h3>Completitud documental</h3>
-                <p>Estado de cumplimiento de los requisitos obligatorios.</p>
-              </div>
+<div class="seccion-completitud">
 
-              <span class="completitud-pendiente">Pendiente</span>
-            </div>
+  <div class="cabecera-completitud">
+    <div>
+      <h3>Completitud documental</h3>
+      <p>Estado de cumplimiento de los requisitos obligatorios.</p>
+    </div>
 
-            <div class="barra-completitud">
-              <div class="progreso-completitud"></div>
-            </div>
+    <span
+      class="completitud-pendiente"
+      [class.completitud-total]="porcentajeCumplimiento === 100"
+      [class.completitud-parcial]="porcentajeCumplimiento < 100">
 
-            <p class="mensaje-completitud">
-              La completitud estará disponible cuando se vinculen los
-              documentos asociados con sus respectivos requisitos.
-            </p>
-          </div>
+      @if (cargandoRequisitos || cargandoDocumentos) {
+        Calculando...
+      } @else {
+        {{ porcentajeCumplimiento === 100 ? 'Completado' : 'Pendiente' }}
+      }
 
+    </span>
+  </div>
+
+  <!-- RESUMEN DE DOCUMENTOS COMPLETADOS -->
+  <p class="resumen-documentos-completados">
+    @if (cargandoRequisitos || cargandoDocumentos) {
+      Calculando documentos completados...
+    } @else {
+      {{ requisitosCumplidos }} documentos completados
+    }
+  </p>
+
+  <!-- BARRA DE PROGRESO -->
+  <div
+    class="barra-completitud"
+    role="progressbar"
+    [attr.aria-valuenow]="porcentajeCumplimiento"
+    aria-valuemin="0"
+    aria-valuemax="100">
+
+    <div
+      class="progreso-completitud"
+      [style.width.%]="porcentajeCumplimiento">
+    </div>
+
+  </div>
+
+  <!-- DETALLE DEL AVANCE -->
+  <p class="mensaje-completitud">
+    @if (cargandoRequisitos || cargandoDocumentos) {
+      Actualizando estado documental...
+    } @else if (totalRequisitosObligatorios === 0) {
+      Este legajo no tiene requisitos obligatorios configurados.
+    } @else {
+      {{ requisitosCumplidos }} de {{ totalRequisitosObligatorios }}
+      requisitos obligatorios completados ({{ porcentajeCumplimiento }}%).
+    }
+  </p>
+
+</div>
         </section>
       </div>
     }
 
-    
-<!-- PESTAÑA DOCUMENTOS -->
-@if (pestanaActiva === 'documentos') {
-  <section class="documentos-layout">
+    <!-- PESTAÑA DOCUMENTOS -->
+    @if (pestanaActiva === 'documentos') {
+      <section class="documentos-layout">
 
-    <!-- COLUMNA IZQUIERDA -->
-    <div class="documentos-columna-principal">
+        <!-- COLUMNA IZQUIERDA -->
+        <div class="documentos-columna-principal">
 
-      <!-- CHECKLIST Y PROGRESO -->
-      <section class="panel-documentos panel-checklist">
+          <!-- CHECKLIST Y PROGRESO -->
+          <section class="panel-documentos panel-checklist">
 
-        <header class="cabecera-documentos">
-          <div>
-            <h3>Requisitos documentales</h3>
-            <p class="subtitulo-documentos">
-              Documentos necesarios para completar este legajo.
-            </p>
-          </div>
+            <header class="cabecera-documentos">
+              <div>
+                <h3>Requisitos documentales</h3>
+                <p class="subtitulo-documentos">
+                  Documentos necesarios para completar este legajo.
+                </p>
+              </div>
 
-          <span class="contador-documentos">
-            {{ requisitosCumplidos }}/{{ totalRequisitosObligatorios }}
-          </span>
-        </header>
+              <span class="contador-documentos">
+                {{ requisitosCumplidos }}/{{ totalRequisitosObligatorios }}
+              </span>
+            </header>
 
-        <div class="resumen-cumplimiento">
-          <div class="resumen-cumplimiento-texto">
-            <strong>{{ porcentajeCumplimiento }}%</strong>
-            <span>de cumplimiento</span>
-          </div>
+            <div class="resumen-cumplimiento">
+              <div class="resumen-cumplimiento-texto">
+                <strong>{{ porcentajeCumplimiento }}%</strong>
+                <span>de cumplimiento</span>
+              </div>
 
-          <span
-            class="estado-cumplimiento"
-            [class.completitud-total]="porcentajeCumplimiento === 100"
-            [class.completitud-parcial]="porcentajeCumplimiento < 100">
-            {{ porcentajeCumplimiento === 100 ? 'Completado' : 'Pendiente' }}
-          </span>
-        </div>
+              <span
+                class="estado-cumplimiento"
+                [class.completitud-total]="porcentajeCumplimiento === 100"
+                [class.completitud-parcial]="porcentajeCumplimiento < 100">
+                {{ porcentajeCumplimiento === 100 ? 'Completado' : 'Pendiente' }}
+              </span>
+            </div>
 
-        <div
-          class="barra-progreso-documentos"
-          role="progressbar"
-          [attr.aria-valuenow]="porcentajeCumplimiento"
-          aria-valuemin="0"
-          aria-valuemax="100">
-          <div
-            class="barra-progreso-valor"
-            [style.width.%]="porcentajeCumplimiento">
-          </div>
-        </div>
+            <div
+              class="barra-progreso-documentos"
+              role="progressbar"
+              [attr.aria-valuenow]="porcentajeCumplimiento"
+              aria-valuemin="0"
+              aria-valuemax="100">
+              <div
+                class="barra-progreso-valor"
+                [style.width.%]="porcentajeCumplimiento">
+              </div>
+            </div>
 
-        @if (cargandoRequisitos) {
-          <div class="estado-documentos">
-            Cargando requisitos...
-          </div>
-        } @else if (errorRequisitos) {
-          <div class="estado-documentos mensaje-error">
-            {{ errorRequisitos }}
-          </div>
-        } @else if (requisitos.length > 0) {
+            @if (cargandoRequisitos) {
+              <div class="estado-documentos">
+                Cargando requisitos...
+              </div>
+            } @else if (errorRequisitos) {
+              <div class="estado-documentos mensaje-error">
+                {{ errorRequisitos }}
+              </div>
+            } @else if (requisitos.length > 0) {
 
-          <div class="lista-checklist-documentos">
+              <div class="lista-checklist-documentos">
 
-            @for (requisito of requisitos; track requisito.id) {
-              @if (requisito.activo) {
+                @for (requisito of requisitos; track requisito.id) {
+                  @if (requisito.activo) {
 
-                <article class="item-checklist-documento">
+                    <article class="item-checklist-documento">
 
-                  <div
-                    class="icono-checklist"
-                    [class.icono-checklist-completo]="requisitoEstaCargado(requisito.id)">
-                    @if (requisitoEstaCargado(requisito.id)) {
-                      <span>✓</span>
-                    } @else {
-                      <span>!</span>
-                    }
-                  </div>
+                      <div
+                        class="icono-checklist"
+                        [class.icono-checklist-completo]="requisitoEstaCargado(requisito.id)">
+                        @if (requisitoEstaCargado(requisito.id)) {
+                          <span>✓</span>
+                        } @else {
+                          <span>!</span>
+                        }
+                      </div>
 
-                  <div class="datos-checklist">
-                    <strong>{{ requisito.nombre }}</strong>
-                    <span>
-                      {{ requisito.obligatorio ? 'Obligatorio' : 'Opcional' }}
-                      ·
-                      {{ requisito.codigo }}
-                    </span>
-                  </div>
+                      <div class="datos-checklist">
+                        <strong>{{ requisito.nombre }}</strong>
+                        <span>
+                          {{ requisito.obligatorio ? 'Obligatorio' : 'Opcional' }}
+                          ·
+                          {{ requisito.codigo }}
+                        </span>
+                      </div>
 
-                  <span
-                    class="estado-checklist"
-                    [class.checklist-cargado]="requisitoEstaCargado(requisito.id)"
-                    [class.checklist-pendiente]="!requisitoEstaCargado(requisito.id)">
-                    {{ requisitoEstaCargado(requisito.id) ? 'Cargado' : 'Pendiente' }}
-                  </span>
+                      <span
+                        class="estado-checklist"
+                        [class.checklist-cargado]="requisitoEstaCargado(requisito.id)"
+                        [class.checklist-pendiente]="!requisitoEstaCargado(requisito.id)">
+                        {{ requisitoEstaCargado(requisito.id) ? 'Cargado' : 'Pendiente' }}
+                      </span>
 
-                  <label
-                    class="btn-subir-requisito"
-                    [class.btn-subir-deshabilitado]="subiendoDocumento"
-                    [title]="'Subir documento para ' + requisito.nombre">
+                      <label
+                        class="btn-subir-requisito"
+                        [class.btn-subir-deshabilitado]="subiendoDocumento"
+                        [title]="'Subir documento para ' + requisito.nombre">
 
-                    {{ requisitoEnCarga === requisito.id ? 'Subiendo...' : 'Subir documento' }}
+                        {{ requisitoEnCarga === requisito.id ? 'Subiendo...' : 'Subir documento' }}
 
-                    <input
-                      type="file"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      [disabled]="subiendoDocumento"
-                      (change)="cargarDocumentoDesdeInput($event, requisito.id)">
-                  </label>
+                        <input
+                          type="file"
+                          accept=".pdf,.jpg,.jpeg,.png"
+                          [disabled]="subiendoDocumento"
+                          (change)="cargarDocumentoDesdeInput($event, requisito.id)">
+                      </label>
 
-                </article>
-              }
-            }
-
-          </div>
-
-        } @else {
-          <div class="estado-documentos">
-            Esta categoría no tiene requisitos documentales configurados.
-          </div>
-        }
-
-        @if (mensajeExitoDocumento) {
-          <div class="mensaje-documento-exito" role="status">
-            {{ mensajeExitoDocumento }}
-          </div>
-        }
-
-        @if (errorDocumentos) {
-          <div class="mensaje-documento-error" role="alert">
-            {{ errorDocumentos }}
-          </div>
-        }
-
-      </section>
-
-      <!-- LISTADO DE DOCUMENTOS -->
-      <section class="panel-documentos panel-listado-documentos">
-
-        <header class="cabecera-documentos">
-          <div>
-            <h3>Documentos asociados</h3>
-            <p class="subtitulo-documentos">
-              Archivos cargados en este legajo.
-            </p>
-          </div>
-
-          <span class="contador-documentos">
-            {{ documentos.length }} archivos
-          </span>
-        </header>
-
-        @if (cargandoDocumentos) {
-          <div class="estado-documentos">
-            Cargando documentos...
-          </div>
-        } @else if (documentos.length > 0) {
-
-          <div class="tabla-documentos-contenedor">
-            <table class="tabla-documentos">
-              <thead>
-                <tr>
-                  <th>Documento</th>
-                  <th>Requisito</th>
-                  <th>Tamaño</th>
-                  <th>Fecha</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                @for (documento of documentos; track documento.id) {
-                  @if (documento.estado === 'ASOCIADO') {
-                    <tr
-                      [class.documento-seleccionado]="documentoSeleccionado?.id === documento.id"
-                      (click)="seleccionarDocumento(documento)">
-
-                      <td>
-                        <div class="nombre-documento-tabla">
-                          <span class="icono-archivo">📄</span>
-                          <span>{{ documento.nombreVisible || documento.nombreOriginal }}</span>
-                        </div>
-                      </td>
-
-                      <td>
-                        {{ obtenerNombreRequisitoDocumento(documento) }}
-                      </td>
-
-                      <td>{{ formatearTamano(documento.tamanoBytes) }}</td>
-
-                      <td>{{ formatearFecha(documento.createdAt) }}</td>
-                    </tr>
+                    </article>
                   }
-                }
-              </tbody>
-            </table>
-          </div>
-
-        } @else {
-          <div class="documentos-vacios">
-            <strong>Sin documentos asociados</strong>
-            <p>
-              Cuando cargues documentos desde los requisitos,
-              aparecerán en este listado.
-            </p>
-          </div>
-        }
-
-      </section>
-
-    </div>
-
-    <!-- COLUMNA DERECHA: VISOR -->
-    <aside class="panel-documentos panel-vista-documento">
-
-  @if (documentoSeleccionado) {
-
-    <app-visor-documental
-      [documentoId]="documentoSeleccionado.id"
-      [nombreArchivo]="documentoSeleccionado.nombreVisible || documentoSeleccionado.nombreOriginal"
-      [tipoMime]="documentoSeleccionado.tipoMime"
-      (cerrado)="cerrarVisor()">
-    </app-visor-documental>
-
-  } @else {
-
-    <header class="cabecera-vista-documento">
-      <div>
-        <h3>Vista previa</h3>
-        <p class="subtitulo-documentos">
-          Previsualización del documento seleccionado.
-        </p>
-      </div>
-    </header>
-
-    <div class="visor-documento-vacio">
-      <span class="visor-icono">📂</span>
-
-      <strong>Selecciona un documento</strong>
-
-      <p>
-        Selecciona un archivo de la lista para visualizarlo en este panel.
-      </p>
-    </div>
-
-  }
-
-</aside>
-
-  </section>
-}
-    
-@if (pestanaActiva === 'formulario') {
-  <section class="panel-formulario">
-
-    <header class="cabecera-formulario">
-      <h3>Formulario del legajo</h3>
-      <p>
-        Campos definidos por la categoría
-        <strong>{{ legajo.categoriaNombre }}</strong>.
-      </p>
-    </header>
-
-    <div class="contenido-formulario-layout">
-
-      <!-- FORMULARIO: MITAD IZQUIERDA -->
-      <div class="columna-formulario">
-
-        @if (cargandoCampos) {
-          <div class="estado-formulario">
-            Cargando campos del formulario...
-          </div>
-        } @else if (errorCampos) {
-          <div class="estado-formulario mensaje-error" role="alert">
-            {{ errorCampos }}
-          </div>
-        } @else if (campos.length > 0) {
-
-          <div class="campos-formulario">
-            @for (campo of campos; track campo.id) {
-              <div class="campo-formulario">
-
-                <label [attr.for]="'campo-' + campo.id">
-                  {{ campo.etiqueta }}
-                  @if (campo.obligatorio) {
-                    <span class="campo-obligatorio">*</span>
-                  }
-                </label>
-
-                @switch (campo.tipoDato) {
-
-                  @case ('TEXTO_CORTO') {
-                    <input
-                      [id]="'campo-' + campo.id"
-                      type="text"
-                      [required]="campo.obligatorio"
-                      [placeholder]="'Ingrese ' + campo.etiqueta.toLowerCase()">
-                  }
-
-                  @case ('TEXTO_LARGO') {
-                    <textarea
-                      [id]="'campo-' + campo.id"
-                      rows="4"
-                      [required]="campo.obligatorio"
-                      [placeholder]="'Ingrese ' + campo.etiqueta.toLowerCase()"></textarea>
-                  }
-
-                  @case ('NUMERO') {
-                    <input
-                      [id]="'campo-' + campo.id"
-                      type="number"
-                      [required]="campo.obligatorio"
-                      placeholder="Ingrese un número">
-                  }
-
-                  @case ('FECHA') {
-                    <input
-                      [id]="'campo-' + campo.id"
-                      type="date"
-                      [required]="campo.obligatorio">
-                  }
-
-                  @case ('BOOLEANO') {
-                    <label class="campo-checkbox" [attr.for]="'campo-' + campo.id">
-                      <input
-                        [id]="'campo-' + campo.id"
-                        type="checkbox">
-                      <span>Sí</span>
-                    </label>
-                  }
-
-                  @case ('SELECCION_UNICA') {
-                    <select [id]="'campo-' + campo.id" disabled>
-                      <option value="">Opciones pendientes de integración</option>
-                    </select>
-                  }
-
-                  @case ('SELECCION_MULTIPLE') {
-                    <select [id]="'campo-' + campo.id" multiple disabled>
-                      <option value="">Opciones pendientes de integración</option>
-                    </select>
-                  }
-                }
-
-                @if (campo.obligatorio) {
-                  <small>Este campo es obligatorio.</small>
                 }
 
               </div>
+
+            } @else {
+              <div class="estado-documentos">
+                Esta categoría no tiene requisitos documentales configurados.
+              </div>
             }
-          </div>
 
-          <div class="acciones-formulario">
-            <button
-              type="button"
-              class="btn-guardar-formulario"
-              disabled
-              title="La persistencia de respuestas está pendiente de implementación">
-              Guardar formulario
-            </button>
+            @if (mensajeExitoDocumento) {
+              <div class="mensaje-documento-exito" role="status">
+                {{ mensajeExitoDocumento }}
+              </div>
+            }
 
-            <small>
-              El almacenamiento de las respuestas estará disponible
-              en una próxima etapa.
-            </small>
-          </div>
+            @if (errorDocumentos) {
+              <div class="mensaje-documento-error" role="alert">
+                {{ errorDocumentos }}
+              </div>
+            }
 
-        } @else {
-          <div class="estado-formulario">
-            Esta categoría no tiene campos configurados para el formulario.
-          </div>
-        }
+          </section>
 
-      </div>
+          <!-- LISTADO DE DOCUMENTOS -->
+          <section class="panel-documentos panel-listado-documentos">
 
-      <!-- ESPACIO RESERVADO: MITAD DERECHA -->
-      <aside class="vista-previa-formulario">
-        <h3>Datos ingresados</h3>
-        <p>
-          En esta sección se mostrarán los datos registrados
-          en el formulario cuando se implemente su almacenamiento.
-        </p>
+            <header class="cabecera-documentos">
+              <div>
+                <h3>Documentos asociados</h3>
+                <p class="subtitulo-documentos">
+                  Archivos cargados en este legajo.
+                </p>
+              </div>
 
-        <div class="vista-previa-vacia">
-          <span>Los datos aparecerán aquí próximamente.</span>
+              <span class="contador-documentos">
+                {{ documentos.length }} archivos
+              </span>
+            </header>
+
+            @if (cargandoDocumentos) {
+              <div class="estado-documentos">
+                Cargando documentos...
+              </div>
+            } @else if (documentos.length > 0) {
+
+              <div class="tabla-documentos-contenedor">
+                <table class="tabla-documentos">
+                  <thead>
+                    <tr>
+                      <th>Documento</th>
+                      <th>Requisito</th>
+                      <th>Tamaño</th>
+                      <th>Fecha</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    @for (documento of documentos; track documento.id) {
+                      @if (documento.estado === 'ASOCIADO') {
+                        <tr
+                          [class.documento-seleccionado]="documentoSeleccionado?.id === documento.id"
+                          (click)="seleccionarDocumento(documento)">
+
+                          <td>
+                            <div class="nombre-documento-tabla">
+                              <span class="icono-archivo">📄</span>
+                              <span>{{ documento.nombreVisible || documento.nombreOriginal }}</span>
+                            </div>
+                          </td>
+
+                          <td>
+                            {{ obtenerNombreRequisitoDocumento(documento) }}
+                          </td>
+
+                          <td>{{ formatearTamano(documento.tamanoBytes) }}</td>
+
+                          <td>{{ formatearFecha(documento.createdAt) }}</td>
+
+                          <td class="acciones-documento-tabla">
+                            <button
+                              type="button"
+                              class="btn-accion-documento"
+                              (click)="$event.stopPropagation(); editarNombreVisible(documento)">
+                              Editar nombre
+                            </button>
+
+                            <button
+                              type="button"
+                              class="btn-accion-documento btn-desvincular-documento"
+                              (click)="$event.stopPropagation(); desvincularDocumento(documento)">
+                              Desvincular
+                            </button>
+                          </td>
+
+                        </tr>
+                      }
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+            } @else {
+              <div class="documentos-vacios">
+                <strong>Sin documentos asociados</strong>
+                <p>
+                  Cuando cargues documentos desde los requisitos,
+                  aparecerán en este listado.
+                </p>
+              </div>
+            }
+
+          </section>
+
         </div>
-      </aside>
 
-    </div>
-  </section>
-}
+        <!-- COLUMNA DERECHA: VISOR -->
+                <!-- COLUMNA DERECHA: VISOR -->
+        <aside class="panel-documentos panel-vista-documento">
+
+          <header class="cabecera-vista-documento">
+            <div>
+              <h3>Vista previa</h3>
+              <p class="subtitulo-documentos">
+                Previsualización del documento seleccionado.
+              </p>
+            </div>
+          </header>
+
+          @if (documentoSeleccionado) {
+
+            <div class="documento-seleccionado-info">
+              <strong>
+                {{ documentoSeleccionado.nombreVisible || documentoSeleccionado.nombreOriginal }}
+              </strong>
+              <span>
+                {{ formatearTamano(documentoSeleccionado.tamanoBytes) }}
+              </span>
+            </div>
+
+            <!-- VISOR DOCUMENTAL REAL -->
+            <app-visor-documental
+              [documentoId]="documentoSeleccionado.id"
+              [nombreArchivo]="documentoSeleccionado.nombreVisible || documentoSeleccionado.nombreOriginal"
+              [tipoMime]="documentoSeleccionado.tipoMime"
+              (cerrado)="cerrarVisor()">
+            </app-visor-documental>
+
+          } @else {
+
+            <div class="visor-documento-vacio">
+              <span class="visor-icono">📂</span>
+              <strong>Selecciona un documento</strong>
+              <p>
+                Selecciona un archivo de la lista para visualizarlo
+                en este panel.
+              </p>
+            </div>
+
+          }
+
+        </aside>
+
+      </section>
+    }
+
+    @if (pestanaActiva === 'formulario') {
+      <section class="panel-formulario">
+
+        <header class="cabecera-formulario">
+          <h3>Formulario del legajo</h3>
+          <p>
+            Campos definidos por la categoría
+            <strong>{{ legajo.categoriaNombre }}</strong>.
+          </p>
+        </header>
+
+        <div class="contenido-formulario-layout">
+
+          <!-- FORMULARIO: MITAD IZQUIERDA -->
+          <div class="columna-formulario">
+
+            @if (cargandoCampos) {
+              <div class="estado-formulario">
+                Cargando campos del formulario...
+              </div>
+            } @else if (errorCampos) {
+              <div class="estado-formulario mensaje-error" role="alert">
+                {{ errorCampos }}
+              </div>
+            } @else if (campos.length > 0) {
+
+              <div class="campos-formulario">
+                @for (campo of campos; track campo.id) {
+                  <div class="campo-formulario">
+
+                    <label [attr.for]="'campo-' + campo.id">
+                      {{ campo.etiqueta }}
+                      @if (campo.obligatorio) {
+                        <span class="campo-obligatorio">*</span>
+                      }
+                    </label>
+
+                    @switch (campo.tipoDato) {
+
+                      @case ('TEXTO_CORTO') {
+                        <input
+                          [id]="'campo-' + campo.id"
+                          type="text"
+                          [required]="campo.obligatorio"
+                          [placeholder]="'Ingrese ' + campo.etiqueta.toLowerCase()">
+                      }
+
+                      @case ('TEXTO_LARGO') {
+                        <textarea
+                          [id]="'campo-' + campo.id"
+                          rows="4"
+                          [required]="campo.obligatorio"
+                          [placeholder]="'Ingrese ' + campo.etiqueta.toLowerCase()"></textarea>
+                      }
+
+                      @case ('NUMERO') {
+                        <input
+                          [id]="'campo-' + campo.id"
+                          type="number"
+                          [required]="campo.obligatorio"
+                          placeholder="Ingrese un número">
+                      }
+
+                      @case ('FECHA') {
+                        <input
+                          [id]="'campo-' + campo.id"
+                          type="date"
+                          [required]="campo.obligatorio">
+                      }
+
+                      @case ('BOOLEANO') {
+                        <label class="campo-checkbox" [attr.for]="'campo-' + campo.id">
+                          <input
+                            [id]="'campo-' + campo.id"
+                            type="checkbox">
+                          <span>Sí</span>
+                        </label>
+                      }
+
+                      @case ('SELECCION_UNICA') {
+                        <select [id]="'campo-' + campo.id" disabled>
+                          <option value="">Opciones pendientes de integración</option>
+                        </select>
+                      }
+
+                      @case ('SELECCION_MULTIPLE') {
+                        <select [id]="'campo-' + campo.id" multiple disabled>
+                          <option value="">Opciones pendientes de integración</option>
+                        </select>
+                      }
+                    }
+
+                    @if (campo.obligatorio) {
+                      <small>Este campo es obligatorio.</small>
+                    }
+
+                  </div>
+                }
+              </div>
+
+              <div class="acciones-formulario">
+                <button
+                  type="button"
+                  class="btn-guardar-formulario"
+                  disabled
+                  title="La persistencia de respuestas está pendiente de implementación">
+                  Guardar formulario
+                </button>
+
+                <small>
+                  El almacenamiento de las respuestas estará disponible
+                  en una próxima etapa.
+                </small>
+              </div>
+
+            } @else {
+              <div class="estado-formulario">
+                Esta categoría no tiene campos configurados para el formulario.
+              </div>
+            }
+
+          </div>
+
+          <!-- ESPACIO RESERVADO: MITAD DERECHA -->
+          <aside class="vista-previa-formulario">
+            <h3>Datos ingresados</h3>
+            <p>
+              En esta sección se mostrarán los datos registrados
+              en el formulario cuando se implemente su almacenamiento.
+            </p>
+
+            <div class="vista-previa-vacia">
+              <span>Los datos aparecerán aquí próximamente.</span>
+            </div>
+          </aside>
+
+        </div>
+      </section>
+    }
 
   }
 
