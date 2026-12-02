@@ -1,7 +1,9 @@
 
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+
+import { ApiClientService } from '../../../core/http/api-client.service';
 
 import { HistorialItemApiDTO } from '../../../core/models/historial-item-api.model';
 
@@ -16,15 +18,10 @@ import {
 })
 export class TrazabilidadApiService {
 
+  private readonly api = inject(ApiClientService);
+
   private readonly apiUrl = '/api/v1/auditoria';
 
-  constructor(
-    private readonly http: HttpClient
-  ) {}
-
-  /**
-   * Obtiene el historial general de auditoría con filtros y paginación.
-   */
   listar(filtro: TrazabilidadFiltro = {}): Observable<TrazabilidadPagina> {
 
     let params = new HttpParams();
@@ -53,32 +50,26 @@ export class TrazabilidadApiService {
       .set('page', String(filtro.page ?? 0))
       .set('size', String(filtro.size ?? 10));
 
-    return this.http.get<TrazabilidadPagina>(this.apiUrl, { params });
+    return this.api.get<TrazabilidadPagina>(
+      this.apiUrl,
+      params
+    );
   }
 
-  /**
-   * Obtiene el historial de auditoría de un legajo específico.
-   */
   obtenerPorLegajoId(legajoId: string): Observable<HistorialItemApiDTO[]> {
-    return this.http.get<HistorialItemApiDTO[]>(
+    return this.api.get<HistorialItemApiDTO[]>(
       `${this.apiUrl}/legajo/${legajoId}`
     );
   }
 
-  /**
-   * Obtiene los indicadores generales de trazabilidad.
-   */
   obtenerResumen(): Observable<TrazabilidadResumen> {
-    return this.http.get<TrazabilidadResumen>(
+    return this.api.get<TrazabilidadResumen>(
       `${this.apiUrl}/resumen`
     );
   }
 
-  /**
-   * Obtiene las acciones disponibles para filtrar.
-   */
   obtenerAcciones(): Observable<string[]> {
-    return this.http.get<string[]>(
+    return this.api.get<string[]>(
       `${this.apiUrl}/acciones`
     );
   }

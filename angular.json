@@ -26,17 +26,22 @@
                                                                                                          "zone.js"
                                                                                                      ],
                                                                                        "tsConfig":  "tsconfig.app.json",
-                                                                                       "assets":  [
-                                                                                                      {
-                                                                                                          "glob":  "**/*",
-                                                                                                          "input":  "public"
-                                                                                                      },
-                                                                                                      {
-                                                                                                          "glob":  "staticwebapp.config.json",
-                                                                                                          "input":  ".",
-                                                                                                          "output":  "/"
-                                                                                                      }
-                                                                                                  ],
+                                                                                       "assets": [
+                                                                                                    {
+                                                                                                        "glob": "**/*",
+                                                                                                        "input": "public"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "glob": "**/*",
+                                                                                                        "input": "src/assets",
+                                                                                                        "output": "assets"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "glob": "staticwebapp.config.json",
+                                                                                                        "input": ".",
+                                                                                                        "output": "/"
+                                                                                                    }
+                                                                                                    ],
                                                                                        "styles":  [
                                                                                                       "src/styles.css"
                                                                                                   ],
