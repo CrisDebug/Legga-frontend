@@ -1,6 +1,10 @@
 
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { Observable, of, forkJoin, throwError } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
+
+import { ApiClientService } from '../../../core/http/api-client.service';
 
 import {
   NotificacionApiDTO,
@@ -8,10 +12,9 @@ import {
 } from '../../../core/models/notificacion-api.model';
 
 import { PageApiDTO } from '../../../core/models/page-api.model';
-import { NOTIFICACIONES_MOCK } from '../data/notificaciones.mock';
 
 /**
- * Categorías visuales utilizadas exclusivamente
+ * CategorÃ­as visuales utilizadas exclusivamente
  * por la interfaz. No forman parte del DTO del BFF.
  */
 export type NotificacionCategoria =
@@ -30,7 +33,7 @@ export interface NotificacionesFiltro {
 }
 
 /**
- * Modelo enriquecido exclusivamente para presentación.
+ * Modelo enriquecido exclusivamente para presentaciÃ³n.
  */
 export interface NotificacionVM extends NotificacionApiDTO {
   categoria: NotificacionCategoria;
@@ -48,172 +51,230 @@ export interface NotificacionesResumen {
 }
 
 /**
- * Fachada temporal de notificaciones.
+ * Respuesta paginada del backend.
  *
- * Centraliza listado, filtros, paginación,
- * indicadores y estado de lectura.
- *
- * Actualmente utiliza mocks.
- * Posteriormente consumirá exclusivamente el BFF.
+ * Se contempla number porque Spring Data puede
+ * serializar PageImpl utilizando ese nombre.
  */
+interface NotificacionPageResponse {
+  content: NotificacionApiDTO[];
+  page?: number;
+  number?: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  first: boolean;
+  last: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class NotificacionesDataFacade {
 
+  private readonly api = inject(ApiClientService);
+
+  private readonly endpoint = '/api/v1/notificaciones';
+
+  private readonly tamanoMaximoPagina = 100;
+
   /**
-   * Obtiene todas las notificaciones.
+   * Obtiene las notificaciones de la primera pÃ¡gina.
+   *
+   * El backend permite un mÃ¡ximo de 100 registros
+   * por solicitud.
    */
   obtenerTodos(): Observable<NotificacionVM[]> {
-    return of(
-      NOTIFICACIONES_MOCK.map(notificacion =>
-        this.enriquecerNotificacion(notificacion)
+
+    const params = this.crearParametros(0, this.tamanoMaximoPagina);
+
+    return this.api.get<NotificacionPageResponse>(
+      this.endpoint,
+      params
+    ).pipe(
+      map(respuesta =>
+        respuesta.content.map(item =>
+          this.enriquecerNotificacion(item)
+        )
       )
     );
   }
 
   /**
-   * Obtiene una notificación por su identificador.
+   * Obtiene una notificaciÃ³n por su identificador.
    */
-  obtenerPorId(id: string): Observable<NotificacionVM | undefined> {
-    const notificacion = NOTIFICACIONES_MOCK.find(
-      item => item.id === id
-    );
+  obtenerPorId(
+    id: string
+  ): Observable<NotificacionVM | undefined> {
 
-    return of(
-      notificacion
-        ? this.enriquecerNotificacion(notificacion)
-        : undefined
+    return this.api.get<NotificacionApiDTO>(
+      `${this.endpoint}/${id}`
+    ).pipe(
+      map(notificacion =>
+        this.enriquecerNotificacion(notificacion)
+      ),
+      catchError(error => {
+
+        if (error.status === 404) {
+          return of(undefined);
+        }
+
+        return throwError(() => error);
+      })
     );
   }
 
   /**
-   * Lista notificaciones con búsqueda,
-   * filtros y paginación.
+   * Lista notificaciones con paginaciÃ³n del backend
+   * y filtros visuales aplicados sobre la pÃ¡gina recibida.
    */
   listar(
     filtros: NotificacionesFiltro = {}
   ): Observable<PageApiDTO<NotificacionVM>> {
 
     const page = Math.max(0, filtros.page ?? 0);
-    const size = Math.max(1, filtros.size ?? 10);
 
-    const busqueda = filtros.busqueda
-      ?.trim()
-      .toLowerCase() ?? '';
+    const size = Math.min(
+      this.tamanoMaximoPagina,
+      Math.max(1, filtros.size ?? 10)
+    );
 
-    const estadoLectura = filtros.estadoLectura ?? '';
-    const categoria = filtros.categoria ?? '';
+    const params = this.crearParametros(page, size);
 
-    let resultado = NOTIFICACIONES_MOCK
-      .map(notificacion =>
-        this.enriquecerNotificacion(notificacion)
-      )
-      .filter(notificacion => {
+    return this.api.get<NotificacionPageResponse>(
+      this.endpoint,
+      params
+    ).pipe(
+      map(respuesta => {
 
-        const coincideBusqueda =
-          !busqueda ||
-          notificacion.titulo.toLowerCase().includes(busqueda) ||
-          notificacion.mensaje.toLowerCase().includes(busqueda) ||
-          (notificacion.entidadId ?? '').toLowerCase().includes(busqueda);
-
-        const coincideEstado =
-          !estadoLectura ||
-          notificacion.estadoLectura === estadoLectura;
-
-        const coincideCategoria =
-          !categoria ||
-          notificacion.categoria === categoria;
-
-        return (
-          coincideBusqueda &&
-          coincideEstado &&
-          coincideCategoria
+        const notificaciones = respuesta.content.map(item =>
+          this.enriquecerNotificacion(item)
         );
-      });
 
-    // Orden cronológico descendente.
-    resultado.sort(
-      (a, b) =>
-        new Date(b.creadaEn).getTime() -
-        new Date(a.creadaEn).getTime()
+        const busqueda = filtros.busqueda
+          ?.trim()
+          .toLowerCase() ?? '';
+
+        const estadoLectura = filtros.estadoLectura ?? '';
+        const categoria = filtros.categoria ?? '';
+
+        const resultado = notificaciones.filter(notificacion => {
+
+          const coincideBusqueda =
+            !busqueda ||
+            notificacion.titulo.toLowerCase().includes(busqueda) ||
+            notificacion.mensaje.toLowerCase().includes(busqueda) ||
+            (notificacion.entidadId ?? '')
+              .toLowerCase()
+              .includes(busqueda);
+
+          const coincideEstado =
+            !estadoLectura ||
+            notificacion.estadoLectura === estadoLectura;
+
+          const coincideCategoria =
+            !categoria ||
+            notificacion.categoria === categoria;
+
+          return (
+            coincideBusqueda &&
+            coincideEstado &&
+            coincideCategoria
+          );
+        });
+
+        return {
+          content: resultado,
+          page: respuesta.page ?? respuesta.number ?? page,
+          size: respuesta.size,
+          totalElements: respuesta.totalElements,
+          totalPages: respuesta.totalPages,
+          first: respuesta.first,
+          last: respuesta.last
+        };
+      })
     );
-
-    const totalElements = resultado.length;
-    const totalPages = Math.ceil(totalElements / size);
-
-    resultado = resultado.slice(
-      page * size,
-      (page + 1) * size
-    );
-
-    const respuesta: PageApiDTO<NotificacionVM> = {
-      content: resultado,
-      page,
-      size,
-      totalElements,
-      totalPages,
-      first: page === 0,
-      last: totalPages === 0 || page >= totalPages - 1
-    };
-
-    return of(respuesta);
   }
 
   /**
    * Calcula los indicadores de la bandeja.
+   *
+   * El total y el contador de no leÃ­das son globales.
+   * Los indicadores por categorÃ­a se calculan sobre
+   * los registros de la primera pÃ¡gina consultada.
    */
   obtenerResumen(): Observable<NotificacionesResumen> {
 
-    const notificaciones = NOTIFICACIONES_MOCK;
-
-    const noLeidas = notificaciones.filter(
-      item => item.estadoLectura === 'NO_LEIDA'
+    const params = this.crearParametros(
+      0,
+      this.tamanoMaximoPagina
     );
 
-    return of({
-      total: notificaciones.length,
-      noLeidas: noLeidas.length,
-      completitud: noLeidas.filter(
-        item => this.obtenerCategoria(item.tipo) === 'COMPLETITUD'
-      ).length,
-      vencimientos: noLeidas.filter(
-        item => this.obtenerCategoria(item.tipo) === 'VENCIMIENTO'
-      ).length
-    });
+    return forkJoin({
+      pagina: this.api.get<NotificacionPageResponse>(
+        this.endpoint,
+        params
+      ),
+      noLeidas: this.api.get<number>(
+        `${this.endpoint}/no-leidas`
+      )
+    }).pipe(
+      map(({ pagina, noLeidas }) => {
+
+        const pendientes = pagina.content.filter(
+          notificacion =>
+            notificacion.estadoLectura === 'NO_LEIDA'
+        );
+
+        return {
+          total: pagina.totalElements,
+          noLeidas,
+
+          completitud: pendientes.filter(
+            notificacion =>
+              this.obtenerCategoria(notificacion.tipo) === 'COMPLETITUD'
+          ).length,
+
+          vencimientos: pendientes.filter(
+            notificacion =>
+              this.obtenerCategoria(notificacion.tipo) === 'VENCIMIENTO'
+          ).length
+        };
+      })
+    );
   }
 
   /**
-   * Marca una notificación como leída.
+   * Marca una notificaciÃ³n como leÃ­da.
    *
-   * Modifica el mock en memoria para permitir
-   * probar la interacción de la pantalla.
-   *
-   * Al actualizar la aplicación, los datos vuelven
-   * a su estado inicial.
+   * El controlador del backend no requiere
+   * un cuerpo para esta operaciÃ³n.
    */
   marcarComoLeida(id: string): Observable<boolean> {
 
-    const notificacion = NOTIFICACIONES_MOCK.find(
-      item => item.id === id
+    return this.api.patch<void, null>(
+      `${this.endpoint}/${id}/leer`,
+      null
+    ).pipe(
+      map(() => true)
     );
-
-    if (!notificacion) {
-      return of(false);
-    }
-
-    if (notificacion.estadoLectura === 'LEIDA') {
-      return of(true);
-    }
-
-    notificacion.estadoLectura = 'LEIDA';
-    notificacion.leidaEn = new Date().toISOString();
-
-    return of(true);
   }
 
   /**
-   * Obtiene la categoría visual desde el tipo BFF.
+   * Construye los parÃ¡metros de paginaciÃ³n.
+   */
+  private crearParametros(
+    page: number,
+    size: number
+  ): HttpParams {
+
+    return new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size));
+  }
+
+  /**
+   * Obtiene la categorÃ­a visual desde el tipo BFF.
    */
   private obtenerCategoria(
     tipo: string
@@ -225,7 +286,7 @@ export class NotificacionesDataFacade {
   }
 
   /**
-   * Enriquece el DTO sin modificar su contrato público.
+   * Enriquece el DTO sin modificar su contrato pÃºblico.
    */
   private enriquecerNotificacion(
     notificacion: NotificacionApiDTO
