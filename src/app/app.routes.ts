@@ -71,6 +71,12 @@ import { TrazabilidadListaComponent } from './features/trazabilidad/pages/trazab
 import { NotificacionesListaComponent } from './features/notificaciones/pages/notificaciones-lista/notificaciones-lista.component';
 
 // =====================================================
+// REPORTES
+// =====================================================
+
+import { ReportesComponent } from './features/reportes/pages/reportes/reportes.component';
+
+// =====================================================
 // CONFIGURACIÓN
 // =====================================================
 
@@ -249,6 +255,19 @@ export const routes: Routes = [
         canActivate: [permisoGuard],
         data: {
           permiso: 'F-12-VER-NOTIF'
+        }
+      },
+
+      // -------------------------------------------------
+      // REPORTES (F-13)
+      // -------------------------------------------------
+
+      {
+        path: 'reportes',
+        component: ReportesComponent,
+        canActivate: [permisoGuard],
+        data: {
+          permiso: 'F-13-VER-PANEL'
         }
       },
 

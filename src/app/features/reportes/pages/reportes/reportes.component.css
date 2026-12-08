@@ -1,0 +1,1040 @@
+
+/* ============================================================
+   1. CONFIGURACIÓN GENERAL
+   ------------------------------------------------------------
+   Modifica:
+   - :host
+   - .reportes-container
+
+   Define la tipografía, el color general, el ancho máximo
+   y los márgenes del módulo completo de reportes.
+   ============================================================ */
+
+:host {
+  display: block;
+  width: 100%;
+  font-family: 'Nunito Sans', sans-serif;
+  color: #49352D;
+}
+
+.reportes-container {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 12px 4px 32px;
+  box-sizing: border-box;
+}
+
+
+/* ============================================================
+   2. ENCABEZADO DEL MÓDULO
+   ------------------------------------------------------------
+   Modifica:
+   - .encabezado
+   - .encabezado h1
+   - .encabezado p
+
+   Controla el título principal "Reportes" y su descripción.
+   ============================================================ */
+
+.encabezado {
+  margin-bottom: 25px;
+}
+
+.encabezado h1 {
+  margin: 0;
+  color: #49352D;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.encabezado p {
+  margin: 8px 0 0;
+  color: #826D60;
+  font-size: 14px;
+}
+
+
+/* ============================================================
+   3. PESTAÑAS DE NAVEGACIÓN
+   ------------------------------------------------------------
+   Modifica:
+   - .pestanas
+   - .pestanas button
+   - .pestana-activa
+
+   Controla las pestañas:
+   - Panel de control
+   - Reporte detallado
+
+   La pestaña activa se identifica mediante una línea inferior.
+   ============================================================ */
+
+.pestanas {
+  display: flex;
+  gap: 25px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #E8D2C2;
+}
+
+.pestanas button {
+  position: relative;
+  padding: 12px 5px;
+  color: #826D60;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.pestanas button:hover {
+  color: #AE6043;
+}
+
+.pestanas button.pestana-activa {
+  color: #AE6043;
+}
+
+.pestanas button.pestana-activa::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  background: #AE6043;
+  border-radius: 5px 5px 0 0;
+  content: '';
+}
+
+
+/* ============================================================
+   4. PANEL DE FILTROS
+   ------------------------------------------------------------
+   Modifica:
+   - .filtros-panel
+   - .filtro-grupo
+   - .filtro-grupo label
+   - .filtro-grupo select
+
+   Controla los filtros de:
+   - Categoría
+   - Estado del legajo
+   - Completitud
+
+   Define la distribución de los filtros, sus etiquetas
+   y el aspecto de los campos de selección.
+   ============================================================ */
+
+.filtros-panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px;
+  margin-bottom: 22px;
+  background: #FFFAF5;
+  border: 1px solid #F0E2D7;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgba(73, 53, 45, 0.04);
+}
+
+.filtro-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.filtro-grupo label {
+  color: #624B3F;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.filtro-grupo select {
+  width: 100%;
+  height: 43px;
+  padding: 0 12px;
+  color: #49352D;
+  background: #FFFFFF;
+  border: 1px solid #E8D2C2;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filtro-grupo select:focus {
+  border-color: #AE6043;
+  box-shadow: 0 0 0 3px rgba(174, 96, 67, 0.09);
+}
+
+
+/* ============================================================
+   5. TARJETAS DE INDICADORES
+   ------------------------------------------------------------
+   Modifica:
+   - .indicadores
+   - .indicador-card
+   - .indicador-icono
+   - .indicador-contenido
+
+   Controla los cinco indicadores principales:
+   - Total de legajos
+   - Legajos activos
+   - Legajos archivados
+   - Legajos completos
+   - Legajos incompletos
+
+   También define los colores de cada indicador.
+   ============================================================ */
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.indicador-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px 14px;
+  background: #FFFFFF;
+  border: 1px solid #F0E2D7;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgba(73, 53, 45, 0.045);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.indicador-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(73, 53, 45, 0.08);
+}
+
+.indicador-icono {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+/* Colores individuales de los indicadores */
+
+.icono-total {
+  color: #AE6043;
+  background: #F8EFE6;
+}
+
+.icono-activo,
+.icono-completo {
+  color: #47745B;
+  background: #E8F2E9;
+}
+
+.icono-archivado {
+  color: #826D60;
+  background: #EDE7E2;
+}
+
+.icono-incompleto {
+  color: #C17A32;
+  background: #F9EBDD;
+}
+
+/* Texto y valores de los indicadores */
+
+.indicador-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.indicador-contenido span {
+  color: #826D60;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.indicador-contenido strong {
+  color: #49352D;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.indicador-contenido small {
+  color: #47745B;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.indicador-card:last-child .indicador-contenido small {
+  color: #C17A32;
+}
+
+
+/* ============================================================
+   6. CONTENEDOR GENERAL DE GRÁFICOS
+   ------------------------------------------------------------
+   Modifica:
+   - .graficos-grid
+   - .grafico-card
+   - .grafico-header
+
+   Organiza los dos gráficos del panel:
+   - Distribución por categoría
+   - Distribución por estado
+
+   Cada gráfico se presenta dentro de una tarjeta independiente.
+   ============================================================ */
+
+.graficos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.grafico-card {
+  min-width: 0;
+  min-height: 300px;
+  padding: 21px;
+  background: #FFFFFF;
+  border: 1px solid #F0E2D7;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px rgba(73, 53, 45, 0.045);
+}
+
+/* Título y encabezado de cada gráfico */
+
+.grafico-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #F2E9E2;
+}
+
+.grafico-header h2 {
+  margin: 0;
+  color: #49352D;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.grafico-header span {
+  padding: 5px 10px;
+  color: #AE6043;
+  background: #F8EFE6;
+  border-radius: 15px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+
+/* ============================================================
+   7. GRÁFICO DE DONA: DISTRIBUCIÓN POR CATEGORÍA
+   ------------------------------------------------------------
+   Modifica:
+   - .grafico-dona-contenido
+   - .grafico-dona
+   - .dona-circulo
+   - .dona-centro
+   - .dona-leyenda
+   - .dona-leyenda-item
+   - .dona-color
+
+   Controla el gráfico circular de categorías.
+
+   El círculo utiliza un conic-gradient generado desde Angular.
+   El centro muestra el total y la leyenda identifica cada
+   categoría con su color, cantidad y porcentaje.
+   ============================================================ */
+
+.grafico-dona-contenido {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  min-height: 215px;
+}
+
+/* Área que contiene el gráfico circular */
+
+.grafico-dona {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+/* Círculo principal de la dona */
+
+.dona-circulo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  box-shadow: 0 5px 18px rgba(73, 53, 45, 0.10);
+  transition: background 0.3s ease;
+}
+
+/* Espacio blanco interior de la dona */
+
+.dona-circulo::before {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  content: '';
+}
+
+/* Texto central del gráfico */
+
+.dona-centro {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.dona-centro strong {
+  color: #49352D;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.dona-centro span {
+  color: #826D60;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+
+/* ============================================================
+   8. LEYENDA DEL GRÁFICO DE CATEGORÍAS
+   ------------------------------------------------------------
+   Modifica:
+   - .dona-leyenda
+   - .dona-leyenda-item
+   - .dona-leyenda-nombre
+   - .dona-color
+
+   Presenta las categorías a un costado de la dona.
+   Cada elemento muestra el color identificador, nombre
+   y cantidad correspondiente.
+   ============================================================ */
+
+.dona-leyenda {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+}
+
+.dona-leyenda-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #F2E9E2;
+}
+
+.dona-leyenda-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.dona-leyenda-nombre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dona-leyenda-nombre > span:last-child {
+  overflow: hidden;
+  color: #624B3F;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Punto de color que identifica cada categoría */
+
+.dona-color {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Cantidad o porcentaje de cada categoría */
+
+.dona-leyenda-item strong {
+  flex-shrink: 0;
+  color: #49352D;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+/* ============================================================
+   9. GRÁFICO DE BARRAS: DISTRIBUCIÓN POR ESTADO
+   ------------------------------------------------------------
+   Modifica:
+   - .grafico-estados
+   - .estado-grafico-item
+   - .estado-grafico-info
+   - .barra-fondo
+   - .barra-valor
+   - .barra-activos
+   - .barra-archivados
+
+   Representa la cantidad de legajos según su estado:
+   - Activos
+   - Archivados
+
+   El ancho de cada barra se determina mediante Angular.
+   ============================================================ */
+
+.grafico-estados {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 30px;
+  min-height: 205px;
+}
+
+/* Contenedor de cada estado */
+
+.estado-grafico-item {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+/* Nombre del estado y cantidad */
+
+.estado-grafico-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.estado-grafico-info span {
+  color: #624B3F;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.estado-grafico-info strong {
+  color: #49352D;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Fondo y valor de las barras */
+
+.barra-fondo {
+  width: 100%;
+  height: 13px;
+  overflow: hidden;
+  background: #F0EAE5;
+  border-radius: 20px;
+}
+
+.barra-valor {
+  height: 100%;
+  min-width: 0;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+/* Colores de los estados */
+
+.barra-activos {
+  background: linear-gradient(90deg, #47745B, #79A885);
+}
+
+.barra-archivados {
+  background: linear-gradient(90deg, #A99A8C, #C8B8A9);
+}
+
+
+/* ============================================================
+   10. TABLA DE REPORTE DETALLADO
+   ------------------------------------------------------------
+   Modifica:
+   - .tabla-panel
+   - .tabla-header
+   - .total-registros
+   - .tabla-scroll
+   - .estado-badge
+   - .completitud-celda
+
+   Controla la presentación de los registros del reporte.
+
+   La tabla muestra:
+   - Código
+   - Título
+   - Categoría
+   - Estado
+   - Completitud
+
+   También permite desplazamiento horizontal cuando
+   el ancho de pantalla no es suficiente.
+   ============================================================ */
+
+.tabla-panel {
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid #F0E2D7;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px rgba(73, 53, 45, 0.045);
+}
+
+/* Encabezado de la tabla */
+
+.tabla-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px;
+  background: #FFFAF5;
+  border-bottom: 1px solid #F0E2D7;
+}
+
+.tabla-header h2 {
+  margin: 0;
+  color: #49352D;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.tabla-header p {
+  margin: 5px 0 0;
+  color: #826D60;
+  font-size: 12px;
+}
+
+/* Indicador del total de registros */
+
+.total-registros {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  color: #AE6043;
+  background: #F8EFE6;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Área desplazable de la tabla */
+
+.tabla-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tabla-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+/* Encabezados de las columnas */
+
+.tabla-scroll th {
+  padding: 15px;
+  color: #826D60;
+  background: #FFFAF5;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Filas y celdas */
+
+.tabla-scroll td {
+  padding: 15px;
+  color: #624B3F;
+  border-top: 1px solid #F2E9E2;
+  font-size: 12px;
+}
+
+.tabla-scroll tbody tr {
+  transition: background 0.2s ease;
+}
+
+.tabla-scroll tbody tr:hover {
+  background: #FFFCF9;
+}
+
+/* Código del legajo */
+
+.tabla-scroll .codigo {
+  color: #AE6043;
+  font-weight: 800;
+}
+
+/* Etiquetas visuales de estado */
+
+.estado-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.badge-activo {
+  color: #47745B;
+  background: #E8F2E9;
+}
+
+.badge-archivado {
+  color: #826D60;
+  background: #EDE7E2;
+}
+
+/* Indicador de completitud dentro de la tabla */
+
+.completitud-celda {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 120px;
+}
+
+.mini-barra {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  background: #EAE7E4;
+  border-radius: 20px;
+}
+
+.mini-barra-valor {
+  height: 100%;
+  background: #AE6043;
+  border-radius: 20px;
+}
+
+.completitud-celda strong {
+  color: #49352D;
+  font-size: 11px;
+}
+/* Etiqueta para legajos sin requisitos documentales */
+
+.completitud-no-aplica {
+  color: #A99A8C;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   11. ESTADOS DE CARGA Y MENSAJES
+   ------------------------------------------------------------
+   Modifica:
+   - .estado-pantalla
+   - .indicador-carga
+   - .mensaje-error
+   - .sin-datos
+   - .sin-datos-panel
+
+   Controla los mensajes que aparecen cuando:
+   - Se está cargando información.
+   - Ocurre un error.
+   - No existen registros para mostrar.
+   ============================================================ */
+
+/* Pantalla de carga */
+
+.estado-pantalla {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  color: #826D60;
+  text-align: center;
+}
+
+.estado-pantalla p {
+  font-size: 13px;
+}
+
+/* Animación de carga */
+
+.indicador-carga {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #E8D2C2;
+  border-top-color: #AE6043;
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Mensaje de error y botón de reintento */
+
+.mensaje-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  color: #A33E36;
+  background: #FBEAE8;
+  border: 1px solid #F0D1CC;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.mensaje-error button {
+  padding: 8px 13px;
+  color: #FFFFFF;
+  background: #AE6043;
+  border: none;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Mensajes cuando no existen datos */
+
+.sin-datos,
+.sin-datos-panel {
+  padding: 30px 15px;
+  color: #826D60;
+  font-size: 13px;
+  text-align: center;
+}
+
+.sin-datos-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+}
+
+
+
+/* ============================================================
+   12. DISEÑO RESPONSIVE: TABLET
+   ------------------------------------------------------------
+   Modifica la distribución cuando el ancho de pantalla
+   es igual o inferior a 1150px.
+
+   - Los indicadores utilizan tres columnas.
+   - Se ajusta el tamaño del gráfico de dona.
+   ============================================================ */
+
+@media (max-width: 1150px) {
+
+  .indicadores {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grafico-dona-contenido {
+    gap: 18px;
+  }
+
+  .dona-circulo {
+    width: 160px;
+    height: 160px;
+  }
+
+  .dona-circulo::before {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+
+/* ============================================================
+   13. DISEÑO RESPONSIVE: TABLET PEQUEÑA
+   ------------------------------------------------------------
+   Modifica la distribución cuando el ancho de pantalla
+   es igual o inferior a 850px.
+
+   - Los gráficos pasan a una sola columna.
+   - Los indicadores utilizan dos columnas.
+   - Los filtros se organizan verticalmente.
+   ============================================================ */
+
+@media (max-width: 850px) {
+
+  .graficos-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filtros-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* ============================================================
+   14. DISEÑO RESPONSIVE: MÓVILES
+   ------------------------------------------------------------
+   Modifica la presentación cuando el ancho de pantalla
+   es igual o inferior a 600px.
+
+   Ajusta tamaños, espacios, gráficos, tabla y mensajes
+   para mejorar la visualización en dispositivos móviles.
+   ============================================================ */
+
+@media (max-width: 600px) {
+
+  /* Espaciado general */
+
+  .reportes-container {
+    padding: 8px 2px 25px;
+  }
+
+  /* Encabezado */
+
+  .encabezado h1 {
+    font-size: 25px;
+  }
+
+  .encabezado p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* Pestañas */
+
+  .pestanas {
+    gap: 15px;
+  }
+
+  .pestanas button {
+    font-size: 12px;
+  }
+
+  /* Indicadores */
+
+  .indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .indicador-card {
+    gap: 9px;
+    padding: 12px 9px;
+  }
+
+  .indicador-icono {
+    width: 35px;
+    height: 35px;
+    font-size: 17px;
+  }
+
+  .indicador-contenido span {
+    font-size: 10px;
+  }
+
+  .indicador-contenido strong {
+    font-size: 20px;
+  }
+
+  /* Tarjetas de gráficos */
+
+  .grafico-card {
+    padding: 15px;
+  }
+
+  /* Dona: gráfico y leyenda en vertical */
+
+  .grafico-dona-contenido {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .dona-circulo {
+    width: 175px;
+    height: 175px;
+  }
+
+  .dona-circulo::before {
+    width: 120px;
+    height: 120px;
+  }
+
+  .dona-leyenda {
+    width: 100%;
+  }
+
+  /* Tabla */
+
+  .tabla-header {
+    align-items: flex-start;
+    padding: 15px;
+  }
+
+  .tabla-scroll th,
+  .tabla-scroll td {
+    padding: 12px;
+  }
+
+  /* Etiqueta de legajos sin requisitos */
+
+  .completitud-no-aplica {
+    color: #A99A8C;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Mensajes */
+
+  .mensaje-error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

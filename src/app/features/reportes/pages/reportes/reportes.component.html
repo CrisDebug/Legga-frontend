@@ -1,0 +1,393 @@
+
+<section class="reportes-container">
+
+  <!-- ENCABEZADO -->
+  <header class="encabezado">
+    <div>
+      <h1>Reportes</h1>
+      <p>
+        Consulta indicadores generales y revisa el estado de los legajos.
+      </p>
+    </div>
+  </header>
+
+  <!-- PESTAÑAS -->
+  <nav class="pestanas">
+    <button
+      type="button"
+      [class.pestana-activa]="pestanaActiva === 'PANEL'"
+      (click)="cambiarPestana('PANEL')">
+      Panel de control
+    </button>
+
+    <button
+      type="button"
+      [class.pestana-activa]="pestanaActiva === 'DETALLE'"
+      (click)="cambiarPestana('DETALLE')">
+      Reporte detallado
+    </button>
+  </nav>
+
+  <!-- FILTROS -->
+  <section class="filtros-panel">
+
+    <div class="filtro-grupo">
+      <label for="filtro-categoria">Categoría</label>
+
+      <select
+        id="filtro-categoria"
+        [value]="categoriaSeleccionada"
+        (change)="alCambiarCategoria($event)">
+
+        <option value="">Todas las categorías</option>
+
+        @for (categoria of categoriasDisponibles; track categoria.id) {
+          <option [value]="categoria.id">
+            {{ categoria.nombre }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="filtro-grupo">
+      <label for="filtro-estado">Estado del legajo</label>
+
+      <select
+        id="filtro-estado"
+        [value]="estadoSeleccionado"
+        (change)="alCambiarEstado($event)">
+
+        <option value="">Todos los estados</option>
+        <option value="ACTIVO">Activos</option>
+        <option value="ARCHIVADO">Archivados</option>
+      </select>
+    </div>
+
+    <div class="filtro-grupo">
+      <label for="filtro-completitud">Completitud</label>
+
+      <select
+        id="filtro-completitud"
+        [value]="completitudSeleccionada"
+        (change)="alCambiarCompletitud($event)">
+
+        <option value="">Todos</option>
+        <option value="COMPLETO">Completos</option>
+        <option value="INCOMPLETO">Incompletos</option>
+        <option value="NO_APLICA">Sin requisitos</option>
+      </select>
+    </div>
+
+  </section>
+
+  <!-- CARGA -->
+  @if (cargando) {
+    <div class="estado-pantalla">
+      <span class="indicador-carga"></span>
+      <p>Cargando información de reportes...</p>
+    </div>
+  }
+
+  <!-- ERROR -->
+  @if (error) {
+    <div class="mensaje-error">
+      {{ error }}
+      <button type="button" (click)="cargarPanel()">
+        Reintentar
+      </button>
+    </div>
+  }
+
+  <!-- CONTENIDO DEL PANEL -->
+  @if (!cargando && !error && panel) {
+
+    <!-- PESTAÑA PANEL DE CONTROL -->
+    @if (pestanaActiva === 'PANEL') {
+
+      <!-- INDICADORES -->
+      <section class="indicadores">
+
+        <article class="indicador-card">
+          <div class="indicador-icono icono-total">▤</div>
+          <div class="indicador-contenido">
+            <span>Total de legajos</span>
+            <strong>{{ panel.indicadores.totalLegajos }}</strong>
+          </div>
+        </article>
+
+        <article class="indicador-card">
+          <div class="indicador-icono icono-activo">✓</div>
+          <div class="indicador-contenido">
+            <span>Legajos activos</span>
+            <strong>{{ panel.indicadores.legajosActivos }}</strong>
+          </div>
+        </article>
+
+        <article class="indicador-card">
+          <div class="indicador-icono icono-archivado">▣</div>
+          <div class="indicador-contenido">
+            <span>Legajos archivados</span>
+            <strong>{{ panel.indicadores.legajosArchivados }}</strong>
+          </div>
+        </article>
+
+        <article class="indicador-card">
+          <div class="indicador-icono icono-completo">✓</div>
+          <div class="indicador-contenido">
+            <span>Legajos completos</span>
+            <strong>{{ panel.indicadores.legajosCompletos }}</strong>
+            <small>{{ porcentajeCompletos }}%</small>
+          </div>
+        </article>
+
+        <article class="indicador-card">
+          <div class="indicador-icono icono-incompleto">!</div>
+          <div class="indicador-contenido">
+            <span>Legajos incompletos</span>
+            <strong>{{ panel.indicadores.legajosIncompletos }}</strong>
+            <small>{{ porcentajeIncompletos }}%</small>
+          </div>
+        </article>
+
+        <!-- LEGAJOS SIN REQUISITOS DOCUMENTALES -->
+        <article class="indicador-card">
+          <div class="indicador-icono icono-archivado">—</div>
+          <div class="indicador-contenido">
+            <span>Sin requisitos</span>
+            <strong>{{ panel.indicadores.legajosNoAplica }}</strong>
+            <small>No evaluables</small>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- GRÁFICOS -->
+      <section class="graficos-grid">
+
+        <!-- DISTRIBUCIÓN POR CATEGORÍA -->
+        <article class="grafico-card">
+
+          <header class="grafico-header">
+            <h2>Distribución por categoría</h2>
+            <span>Distribución</span>
+          </header>
+
+          @if (categoriasConPorcentaje.length > 0) {
+
+            <div class="grafico-dona-contenido">
+
+              <!-- GRÁFICO CIRCULAR -->
+              <div class="grafico-dona">
+                <div
+                  class="dona-circulo"
+                  [style.background]="graficoDona">
+
+                  <div class="dona-centro">
+                    <strong>
+                      {{ panel.indicadores.totalLegajos }}
+                    </strong>
+                    <span>Legajos</span>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- LEYENDA DE CATEGORÍAS -->
+              <div class="dona-leyenda">
+
+                @for (
+                  categoria of categoriasConPorcentaje;
+                  track categoria.id
+                ) {
+
+                  <div class="dona-leyenda-item">
+
+                    <div class="dona-leyenda-nombre">
+                      <span
+                        class="dona-color"
+                        [style.background-color]="categoria.color">
+                      </span>
+
+                      <span>{{ categoria.nombre }}</span>
+                    </div>
+
+                    <strong>
+                      {{ categoria.cantidad }}
+                      ({{ categoria.porcentaje }}%)
+                    </strong>
+
+                  </div>
+
+                }
+
+              </div>
+
+            </div>
+
+          } @else {
+            <p class="sin-datos">No hay información por categoría.</p>
+          }
+
+        </article>
+
+        <!-- DISTRIBUCIÓN POR ESTADO -->
+        <article class="grafico-card">
+
+          <header class="grafico-header">
+            <h2>Estado de los legajos</h2>
+            <span>Distribución</span>
+          </header>
+
+          @if (panel.distribucionEstados.length > 0) {
+
+            <div class="grafico-estados">
+
+              @for (
+                estado of panel.distribucionEstados;
+                track estado.estado
+              ) {
+
+                <div class="estado-grafico-item">
+
+                  <div class="estado-grafico-info">
+                    <span>
+                      {{ estado.estado === 'ACTIVO' ? 'Activos' : 'Archivados' }}
+                    </span>
+
+                    <strong>
+                      {{ estado.cantidadLegajos }}
+                      ({{ panel.indicadores.totalLegajos > 0
+                        ? (estado.cantidadLegajos /
+                           panel.indicadores.totalLegajos * 100).toFixed(1)
+                        : '0.0' }}%)
+                    </strong>
+                  </div>
+
+                  <div class="barra-fondo">
+                    <div
+                      class="barra-valor"
+                      [class.barra-activos]="estado.estado === 'ACTIVO'"
+                      [class.barra-archivados]="estado.estado === 'ARCHIVADO'"
+                      [style.width.%]="
+                        panel.indicadores.totalLegajos > 0
+                          ? estado.cantidadLegajos /
+                            panel.indicadores.totalLegajos * 100
+                          : 0
+                      ">
+                    </div>
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          } @else {
+            <p class="sin-datos">No hay información por estado.</p>
+          }
+
+        </article>
+
+      </section>
+
+    }
+
+    <!-- PESTAÑA REPORTE DETALLADO -->
+    @if (pestanaActiva === 'DETALLE') {
+
+      <section class="tabla-panel">
+
+        <header class="tabla-header">
+          <div>
+            <h2>Detalle de legajos</h2>
+            <p>Información correspondiente a los filtros seleccionados.</p>
+          </div>
+
+          <span class="total-registros">
+            {{ panel.legajos.length }} registros
+          </span>
+        </header>
+
+        @if (panel.legajos.length > 0) {
+
+          <div class="tabla-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Título</th>
+                  <th>Categoría</th>
+                  <th>Estado</th>
+                  <th>Completitud</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (legajo of panel.legajos; track legajo.legajoId) {
+
+                  <tr>
+                    <td class="codigo">{{ legajo.codigo }}</td>
+                    <td>{{ legajo.titulo }}</td>
+                    <td>{{ legajo.categoriaNombre }}</td>
+
+                    <td>
+                      <span
+                        class="estado-badge"
+                        [class.badge-activo]="legajo.estado === 'ACTIVO'"
+                        [class.badge-archivado]="legajo.estado === 'ARCHIVADO'">
+                        {{ legajo.estado === 'ACTIVO' ? 'Activo' : 'Archivado' }}
+                      </span>
+                    </td>
+
+                    <!-- COMPLETITUD DOCUMENTAL -->
+                    <td>
+                      <div class="completitud-celda">
+
+                        <div class="mini-barra">
+                          <div
+                            class="mini-barra-valor"
+                            [style.width.%]="legajo.porcentajeCompletitud ?? 0">
+                          </div>
+                        </div>
+
+                        <strong>
+                          {{ legajo.porcentajeCompletitud ?? 0 }}%
+                        </strong>
+
+                        @if (legajo.estadoCompletitud === 'NO_APLICA') {
+                          <small class="completitud-no-aplica">
+                            Sin requisitos
+                          </small>
+                        }
+
+                      </div>
+                    </td>
+
+                  </tr>
+
+                }
+              </tbody>
+            </table>
+          </div>
+
+        } @else {
+          <div class="sin-datos">
+            No existen legajos para los filtros seleccionados.
+          </div>
+        }
+
+      </section>
+
+    }
+
+  }
+
+  <!-- SIN INFORMACIÓN -->
+  @if (!cargando && !error && !panel) {
+    <div class="sin-datos-panel">
+      No hay información disponible para mostrar.
+    </div>
+  }
+
+</section>

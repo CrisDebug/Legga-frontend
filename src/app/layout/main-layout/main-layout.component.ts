@@ -17,7 +17,8 @@ import {
   Bell,
   Settings,
   LogOut,
-  Layers
+  Layers,
+  ChartNoAxesCombined
 } from 'lucide-angular';
 
 import {
@@ -81,7 +82,8 @@ export class MainLayoutComponent implements OnInit {
     History,
     Bell,
     Settings,
-    LogOut
+    LogOut,
+    ChartNoAxesCombined
   };
 
   // ==================================================
@@ -122,6 +124,13 @@ export class MainLayoutComponent implements OnInit {
       ruta: '/completitud',
       icono: 'ClipboardCheck',
       permiso: 'F-09-VER-COMPLETITUD'
+    },
+
+    {
+      etiqueta: 'Reportes',
+      ruta: '/reportes',
+      icono: 'ChartNoAxesCombined',
+      permiso: 'F-13-VER-PANEL'
     },
 
     {
